@@ -1,0 +1,16 @@
+# Nix build results
+result
+result-*
+
+# Private keys and plaintext secrets
+keys.txt
+*.agekey
+*.key
+*.pem
+*.plaintext
+*.decrypted
+
+# Editor files
+*.swp
+*.swo
+*~
