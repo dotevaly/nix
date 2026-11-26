@@ -1,0 +1,211 @@
+[
+  {
+    "id": "shell",
+    "name": "Shell environment",
+    "category": "Core",
+    "description": "Zsh, Oh My Zsh, Neovim, Hyfetch and SSH integration",
+    "profiles": [
+      "minimal",
+      "laptop",
+      "workstation",
+      "server"
+    ],
+    "requires": []
+  },
+  {
+    "id": "standard",
+    "name": "Standard applications",
+    "category": "Desktop",
+    "description": "LibreOffice, Dolphin, Okular and Bitwarden",
+    "profiles": [
+      "laptop",
+      "workstation"
+    ],
+    "requires": []
+  },
+  {
+    "id": "fonts",
+    "name": "Extended font collection",
+    "category": "Desktop",
+    "description": "Noto, general-purpose fonts and all Nerd Fonts",
+    "profiles": [
+      "laptop",
+      "workstation"
+    ],
+    "requires": []
+  },
+  {
+    "id": "audio",
+    "name": "PipeWire audio",
+    "category": "Desktop",
+    "description": "PipeWire, ALSA and PulseAudio compatibility",
+    "profiles": [
+      "laptop",
+      "workstation"
+    ],
+    "requires": []
+  },
+  {
+    "id": "kde",
+    "name": "KDE Plasma",
+    "category": "Desktop",
+    "description": "Plasma 6, SDDM and declarative desktop settings",
+    "profiles": [
+      "laptop",
+      "workstation"
+    ],
+    "requires": [
+      "fonts",
+      "kitty",
+      "audio"
+    ]
+  },
+  {
+    "id": "mango",
+    "name": "MangoWM",
+    "category": "Desktop",
+    "description": "Wayland compositor, Waybar, Rofi, Mako and monitor management",
+    "profiles": [],
+    "requires": [
+      "fonts",
+      "kitty",
+      "audio",
+      "pywal"
+    ]
+  },
+  {
+    "id": "kitty",
+    "name": "Kitty",
+    "category": "Desktop",
+    "description": "GPU-accelerated terminal emulator",
+    "profiles": [
+      "laptop",
+      "workstation"
+    ],
+    "requires": []
+  },
+  {
+    "id": "pywal",
+    "name": "Dynamic theming",
+    "category": "Desktop",
+    "description": "Pywal16 wallpaper-derived colour palettes",
+    "profiles": [],
+    "requires": []
+  },
+  {
+    "id": "librewolf",
+    "name": "LibreWolf",
+    "category": "Desktop",
+    "description": "Privacy-oriented browser with declarative extensions and styling",
+    "profiles": [
+      "laptop",
+      "workstation"
+    ],
+    "requires": [
+      "fonts"
+    ]
+  },
+  {
+    "id": "nextcloud",
+    "name": "Nextcloud",
+    "category": "Desktop",
+    "description": "Nextcloud desktop synchronisation client",
+    "profiles": [],
+    "requires": []
+  },
+  {
+    "id": "engineering",
+    "name": "Electrical engineering",
+    "category": "Applications",
+    "description": "KiCad, Qucs-S, ngspice, Octave, FPGA tools and Rnote",
+    "profiles": [],
+    "requires": []
+  },
+  {
+    "id": "cad",
+    "name": "CAD and 3D printing",
+    "category": "Applications",
+    "description": "FreeCAD, Blender, OpenSCAD and slicers",
+    "profiles": [],
+    "requires": []
+  },
+  {
+    "id": "development",
+    "name": "Software development",
+    "category": "Applications",
+    "description": "VS Code, compilers, embedded development and debugging",
+    "profiles": [
+      "workstation"
+    ],
+    "requires": []
+  },
+  {
+    "id": "music",
+    "name": "Music production",
+    "category": "Applications",
+    "description": "Ardour, REAPER, Guitarix, audio plugins and EasyEffects",
+    "profiles": [],
+    "requires": [
+      "audio"
+    ]
+  },
+  {
+    "id": "networking",
+    "name": "Network administration",
+    "category": "Applications",
+    "description": "Wireshark, network diagnostics, VPN tools and IRC",
+    "profiles": [
+      "workstation",
+      "server"
+    ],
+    "requires": []
+  },
+  {
+    "id": "ai",
+    "name": "AI and compute",
+    "category": "Applications",
+    "description": "Ollama, Open WebUI, CUDA, ROCm and OpenVINO",
+    "profiles": [],
+    "requires": []
+  },
+  {
+    "id": "virtualisation",
+    "name": "Virtualisation",
+    "category": "Applications",
+    "description": "QEMU, KVM, libvirt, Podman and Distrobox",
+    "profiles": [],
+    "requires": []
+  },
+  {
+    "id": "plymouth",
+    "name": "Plymouth boot animation",
+    "category": "Desktop",
+    "description": "Graphical boot splash with Mikuboot and optional quiet boot",
+    "profiles": [
+      "laptop",
+      "workstation"
+    ],
+    "requires": []
+  },
+  {
+    "id": "gaming",
+    "name": "Gaming",
+    "category": "Applications",
+    "description": "Steam, Prism Launcher, Proton, native Linux games and KDE casual games",
+    "profiles": [],
+    "requires": [
+      "audio"
+    ]
+  },
+  {
+    "id": "kwallet",
+    "name": "KWallet",
+    "category": "Desktop",
+    "description": "Encrypted credential storage and PAM wallet unlocking",
+    "profiles": [
+      "laptop",
+      "workstation"
+    ],
+    "requires": []
+  }
+]

@@ -17,13 +17,13 @@
 
     # Enable ZSH as the login shell
     programs.zsh.enable = true;
-    users.users.eva.shell = pkgs.zsh;
+    users.users.${config.my.user.name}.shell = pkgs.zsh;
 
     # Use Bitwarden rather than the native SSH agent
     programs.ssh.startAgent = false;
 
     # User environment
-    home-manager.users.eva = {
+    home-manager.users.${config.my.user.name} = {
 
       home.packages = with pkgs; [
         hyfetch

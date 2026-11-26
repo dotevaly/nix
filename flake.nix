@@ -2,6 +2,11 @@
   description = "NixOS fleet configuration";
 
   inputs = {
+    mikuboot = {
+      url = "gitlab:evysgarden/mikuboot";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     mangowm = {
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -35,21 +40,14 @@
       ...
     }@inputs:
     {
-      nixosConfigurations = {
-        Agony = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
+      nixosConfigurations = import ./lib/mk-hosts.nix {
+        inherit nixpkgs inputs;
 
-          specialArgs = {
-            inherit inputs;
-          };
-
-          modules = [
-            home-manager.nixosModules.home-manager
-            sops-nix.nixosModules.sops
-            ./hosts/agony
-            ./mods
-          ];
-        };
+        commonModules = [
+          home-manager.nixosModules.home-manager
+          sops-nix.nixosModules.sops
+          ./mods
+        ];
       };
     };
 }

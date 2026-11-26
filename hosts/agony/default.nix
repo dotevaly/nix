@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   imports = [
@@ -19,7 +19,7 @@
     "/dev/disk/by-uuid/2efca210-ed98-414d-a05b-6a5e9b3eeefb";
 
   # User
-  users.users.eva = {
+  users.users.${config.my.user.name} = {
     isNormalUser = true;
     description = "Eva Smits";
     extraGroups = [
@@ -29,10 +29,27 @@
   };
 
   # Home Manager
-  home-manager.users.eva.home.stateVersion = "26.05";
+  home-manager.users.${config.my.user.name}.home.stateVersion = "26.05";
 
   # Modules
   my = {
+    gaming = {
+      enable = true;
+      steam.localTransfer = true;
+    };
+
+    kwallet = {
+      enable = true;
+      passwordLogin = true;
+    };
+
+    plymouth = {
+      enable = true;
+      theme = "mikuboot";
+      quiet = true;
+      showDelay = 0;
+    };
+
     user.name = "eva";
     ai = {
       enable = true;
@@ -87,6 +104,7 @@
     standard.enable = true;
     shell.enable = true;
     secrets.enable = true;
+    secrets.sshFile = ../../secrets/ssh.yaml;
     audio.enable = true;
     kde.enable = true;
   };

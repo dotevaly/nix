@@ -1,0 +1,430 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+cd "$ROOT"
+
+NIX=(nix --extra-experimental-features "nix-command flakes")
+
+die() {
+    printf 'ERROR: %s\n' "$*" >&2
+    exit 1
+}
+
+[[ "$EUID" != 0 ]] || die "Run as your regular user."
+
+missing=()
+
+for tool in gum jq; do
+    command -v "$tool" >/dev/null 2>&1 ||
+        missing+=("nixpkgs#$tool")
+done
+
+if ((${#missing[@]})); then
+    exec "${NIX[@]}" shell \
+        --inputs-from "$ROOT" \
+        "${missing[@]}" \
+        -c bash "$ROOT/tools/setup.sh" "$@"
+fi
+
+source "$ROOT/tools/hardware.sh"
+
+quote_nix() {
+    jq -nr --arg value "$1" '$value | @json' |
+        sed 's/\${/\\${/g'
+}
+
+has_module() {
+    grep -Fxq "$1" <<< "$selected"
+}
+
+add_module() {
+    if ! has_module "$1"; then
+        selected+=$'\n'"$1"
+    fi
+}
+
+gum style \
+    --foreground 141 \
+    --border rounded \
+    --padding "1 3" \
+    "NIX-VER" \
+    "New machine onboarding"
+
+hardware_summary
+
+gum confirm "Continue with machine setup?" || exit 0
+
+# Deployment type
+deployment=$(gum choose \
+    --header "Deployment type" \
+    "Independent installation" \
+    "Personal fleet member") || exit 0
+
+# Identity
+host=$(gum input \
+    --header "Machine hostname" \
+    --value "$(hostname -s)") || exit 0
+
+[[ "$host" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$ ]] ||
+    die "Invalid hostname."
+
+user=$(gum input \
+    --header "Existing local username" \
+    --value "$(id -un)") || exit 0
+
+[[ "$user" =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] ||
+    die "Invalid username."
+
+account="$(getent passwd "$user")" ||
+    die "The selected local user does not exist."
+
+home="$(cut -d: -f6 <<< "$account")"
+
+directory="${host,,}"
+destination="$ROOT/hosts/$directory"
+
+[[ ! -e "$destination" ]] ||
+    die "Host directory already exists: $destination"
+
+registered=$(
+    "${NIX[@]}" eval \
+        "$ROOT#nixosConfigurations" \
+        --apply builtins.attrNames \
+        --json
+)
+
+if jq -e --arg host "$host" \
+    'index($host) != null' <<< "$registered" >/dev/null; then
+    die "Hostname is already registered."
+fi
+
+# Preserve existing installation
+base=$(gum input \
+    --header "Existing NixOS configuration directory" \
+    --value "/etc/nixos") || exit 0
+
+base="$(realpath "$base")"
+
+[[ -r "$base/configuration.nix" ]] ||
+    die "Cannot read configuration.nix."
+
+[[ -r "$base/hardware-configuration.nix" ]] ||
+    die "Cannot read hardware-configuration.nix."
+
+printf '\nExisting installation configuration:\n'
+cat "$base/configuration.nix"
+
+printf '\n'
+echo "This wizard supports conventional two-file NixOS installations."
+echo "Additional imports must be migrated manually."
+echo "Review for passwords, tokens and private configuration."
+echo "The copied configuration must not contain plaintext secrets."
+
+gum confirm "Use this local installation as the base?" || exit 0
+
+# System preferences
+timezone=$(gum input \
+    --header "Timezone" \
+    --value "$(timedatectl show -p Timezone --value)") ||
+    exit 0
+
+[[ -f "/etc/zoneinfo/$timezone" ||
+   -f "/usr/share/zoneinfo/$timezone" ||
+   -f "/run/current-system/sw/share/zoneinfo/$timezone" ]] ||
+    echo "Timezone will be validated during Nix evaluation."
+
+locale=$(gum input \
+    --header "Interface locale" \
+    --value "en_GB.UTF-8") || exit 0
+
+regional=$(gum input \
+    --header "Regional formatting locale" \
+    --value "$locale") || exit 0
+
+keyboard=$(gum input \
+    --header "Keyboard layout (XKB)" \
+    --value "us") || exit 0
+
+variant=$(gum input \
+    --header "Keyboard variant (empty for default)" \
+    --value "") || exit 0
+
+# Preserve existing system.stateVersion.
+state_default=$(
+    sed -nE \
+        's/^[[:space:]]*system\.stateVersion[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' \
+        "$base/configuration.nix" |
+        head -n1
+)
+
+state=$(gum input \
+    --header "Existing system.stateVersion (do not upgrade it)" \
+    --value "$state_default") || exit 0
+
+[[ "$state" =~ ^[0-9]{2}\.(05|11)$ ]] ||
+    die "Invalid system.stateVersion."
+
+# Profile
+profile=$(gum choose \
+    --header "Machine profile; detected: $(detect_chassis)" \
+    minimal laptop workstation server) || exit 0
+
+case "$profile" in
+    minimal)
+        defaults="shell"
+        ;;
+    laptop)
+        defaults="shell,standard,fonts,audio,kde,kitty,librewolf"
+        ;;
+    workstation)
+        defaults="shell,standard,fonts,audio,kde,kitty,librewolf,development,networking"
+        ;;
+    server)
+        defaults="shell,networking"
+        ;;
+esac
+
+modules=(
+    shell standard fonts audio kde mango kitty pywal
+    librewolf nextcloud engineering cad development
+    music networking ai virtualisation gaming
+)
+
+selected=$(gum choose \
+    --no-limit \
+    --selected="$defaults" \
+    --header "Select application modules" \
+    "${modules[@]}") || exit 0
+
+# Basic dependencies
+if has_module mango; then
+    add_module fonts
+    add_module kitty
+    add_module audio
+    add_module pywal
+fi
+
+if has_module kde; then
+    add_module fonts
+    add_module kitty
+    add_module audio
+fi
+
+if has_module music; then
+    add_module audio
+fi
+
+# AI configuration
+backend=cpu
+webui=false
+
+if has_module ai; then
+    backend=$(gum choose \
+        --header "Ollama backend (accelerated drivers must already work)" \
+        cpu cuda rocm vulkan) || exit 0
+
+    if gum confirm "Enable local Open WebUI?"; then
+        webui=true
+    fi
+fi
+
+# Authentication
+auth=$(gum choose \
+    --header "Biometric authentication" \
+    "Password only" \
+    "Fingerprint" \
+    "Howdy" \
+    "Fingerprint and Howdy") || exit 0
+
+fingerprint=false
+howdy=false
+camera="/dev/video2"
+
+case "$auth" in
+    "Fingerprint")
+        fingerprint=true
+        ;;
+    "Howdy")
+        howdy=true
+        ;;
+    "Fingerprint and Howdy")
+        fingerprint=true
+        howdy=true
+        ;;
+esac
+
+if [[ "$howdy" == true ]]; then
+    printf '\nAvailable camera devices:\n'
+    ls /dev/video* 2>/dev/null || true
+
+    camera=$(gum input \
+        --header "Howdy camera device" \
+        --value "$camera") || exit 0
+
+    [[ "$camera" == /dev/video* ||
+       "$camera" == /dev/v4l/* ]] ||
+        die "Invalid camera path."
+
+    echo "Howdy must be enrolled and tested before relying on it."
+fi
+
+# Generate configuration in a temporary directory
+temporary="$(mktemp -d)"
+trap 'rm -rf -- "$temporary"' EXIT
+
+mkdir -p "$temporary/base"
+
+cp "$base/configuration.nix" \
+    "$temporary/base/configuration.nix"
+
+cp "$base/hardware-configuration.nix" \
+    "$temporary/base/hardware-configuration.nix"
+
+{
+    cat <<NIXCONF
+{ config, lib, ... }:
+
+{
+  imports = [
+    ./base/configuration.nix
+  ];
+
+  networking.hostName = lib.mkForce $(quote_nix "$host");
+
+  time.timeZone = lib.mkForce $(quote_nix "$timezone");
+  i18n.defaultLocale = lib.mkForce $(quote_nix "$locale");
+
+  services.xserver.xkb = {
+    layout = lib.mkForce $(quote_nix "$keyboard");
+    variant = lib.mkForce $(quote_nix "$variant");
+  };
+
+  system.stateVersion = lib.mkForce $(quote_nix "$state");
+
+  home-manager.users.\${config.my.user.name}.home.stateVersion =
+    $(quote_nix "$state");
+
+  my = {
+    user = {
+      name = $(quote_nix "$user");
+      home = $(quote_nix "$home");
+      timezone = $(quote_nix "$timezone");
+      locale = $(quote_nix "$locale");
+      regionalLocale = $(quote_nix "$regional");
+
+      keyboard = {
+        layout = $(quote_nix "$keyboard");
+        variant = $(quote_nix "$variant");
+      };
+    };
+
+    secrets.enable = false;
+    fingerprint.enable = $fingerprint;
+
+    howdy = {
+      enable = $howdy;
+      device = $(quote_nix "$camera");
+      login.enable = $howdy;
+      lockscreen.enable = $howdy;
+    };
+NIXCONF
+
+    for module in "${modules[@]}"; do
+        if has_module "$module"; then
+            printf '    %s.enable = true;\n' "$module"
+        fi
+    done
+
+    if has_module ai; then
+        printf '    ai.backend = "%s";\n' "$backend"
+        printf '    ai.openWebUI.enable = %s;\n' "$webui"
+
+        if [[ "$backend" == cuda ]]; then
+            printf '    ai.cudaToolkit.enable = true;\n'
+        fi
+    fi
+
+    if has_module virtualisation; then
+        printf '    virtualisation.libvirt.enable = true;\n'
+        printf '    virtualisation.containers.enable = true;\n'
+    fi
+
+    printf '  };\n}\n'
+
+} > "$temporary/default.nix"
+
+if command -v nixfmt >/dev/null 2>&1; then
+    nixfmt "$temporary/default.nix"
+fi
+
+printf '\nGenerated host configuration:\n\n'
+cat "$temporary/default.nix"
+
+gum confirm "Create host $host in the repository?" || exit 0
+
+# Do not overwrite an existing host.
+mkdir -p "$ROOT/hosts"
+mkdir "$destination" ||
+    die "Host directory already exists."
+
+cp -r "$temporary/." "$destination/"
+
+printf '\nHost generated at %s\n' "$destination"
+
+echo "Review all copied installation files before staging."
+echo "Git staging stores their contents in the local repository."
+echo "Do not stage plaintext credentials or personal keys."
+
+if ! gum confirm "Stage the reviewed host configuration?"; then
+    echo "Host files retained without staging or activation."
+    exit 0
+fi
+
+git add -- "$destination"
+
+# Evaluate the new host
+"${NIX[@]}" eval --raw \
+    "$ROOT#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
+
+printf '\nEvaluation successful.\n'
+
+if gum confirm "Build the new system?"; then
+    nixos-rebuild build --flake "$ROOT#$host"
+else
+    exit 0
+fi
+
+printf '\nBuild successful.\n'
+
+if gum confirm "Activate this configuration on this machine?"; then
+    sudo nixos-rebuild switch --flake "$ROOT#$host"
+
+    if gum confirm "Link /etc/nixos to this repository?"; then
+        bash "$ROOT/tools/link-config.sh"
+    fi
+fi
+
+# Secrets remain disabled until explicitly provisioned.
+if [[ "$deployment" == "Personal fleet member" ]]; then
+    printf '\nPersonal fleet secrets are not yet provisioned.\n'
+    echo "Generate and authorise a machine age key separately."
+else
+    printf '\nIndependent installation: inherited secrets disabled.\n'
+fi
+
+if [[ "$fingerprint" == true ]]; then
+    printf '\nFingerprint enrolment:\n'
+    echo "  fprintd-enroll"
+    echo "  fprintd-verify"
+fi
+
+if [[ "$howdy" == true ]]; then
+    printf '\nHowdy enrolment (verify camera compatibility first):\n'
+    echo "  sudo howdy add"
+    echo "  sudo howdy test"
+    echo "Keep password authentication available."
+fi
+
+printf '\nHost setup finished.\n'
+printf 'Review and commit the configuration when ready.\n'

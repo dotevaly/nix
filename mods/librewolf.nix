@@ -14,7 +14,7 @@
       noto-fonts
     ];
 
-    home-manager.users.eva = {
+    home-manager.users.${config.my.user.name} = {
       programs.librewolf = {
         enable = true;
 

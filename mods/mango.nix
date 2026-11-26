@@ -23,6 +23,14 @@
     security.polkit.enable = true;
 
     environment.systemPackages = with pkgs; [
+      (writeShellScriptBin "mango-monitorctl" ''
+        exec ${python3}/bin/python3 ${./mango/rofi/bin/monitorctl.py} "$@"
+      '')
+
+      (writeShellScriptBin "mango-audiocontrol" ''
+        exec ${python3}/bin/python3 ${./mango/rofi/bin/audiocontrol.py} "$@"
+      '')
+
       # Desktop
       waybar
       (rofi.override {
@@ -73,7 +81,7 @@
 
     security.pam.services.swaylock = { };
 
-    home-manager.users.eva = {
+    home-manager.users.${config.my.user.name} = {
       xdg.configFile = {
         "rofi/bin/monitorctl.py" = {
           source = ./mango/rofi/bin/monitorctl.py;
@@ -95,9 +103,14 @@
           executable = true;
         };
 
-        "mango/config.conf".text = builtins.readFile ./mango/config.conf + ''
-          exec_once=${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1
-        '';
+        "mango/config.conf".text =
+          (
+            "source_optional=${config.my.user.home}/.config/mango/monitors.conf\n"
+            + builtins.readFile ./mango/config.conf
+          )
+          + ''
+            exec_once=${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1
+          '';
 
         "mango/scripts/wallpaper.sh" = {
           source = ./mango/scripts/wallpaper.sh;

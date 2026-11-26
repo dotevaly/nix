@@ -68,7 +68,7 @@
       bruno
     ];
 
-    users.users.eva.extraGroups = [
+    users.users.${config.my.user.name}.extraGroups = [
       "dialout"
     ];
 

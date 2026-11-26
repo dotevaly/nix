@@ -2,6 +2,9 @@
 
 {
   imports = [
+    ./gaming.nix
+    ./kwallet.nix
+    ./plymouth.nix
     ./core.nix
     ./user.nix
     ./secrets.nix

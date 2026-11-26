@@ -1,38 +1,61 @@
-{ config, lib, pkgs, ... }:
-
 {
-  options.my.secrets.enable =
-    lib.mkEnableOption "SOPS encrypted secrets";
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
-  config = lib.mkIf config.my.secrets.enable {
+let
+  cfg = config.my.secrets;
+in
+{
+  options.my.secrets = {
+    enable = lib.mkEnableOption "SOPS encrypted secrets";
 
-    environment.systemPackages = with pkgs; [
-      sops
-      age
-    ];
-
-    sops = {
-      age = {
-        keyFile = "/var/lib/sops-nix/key.txt";
-        generateKey = false;
-        sshKeyPaths = [];
-      };
-
-      gnupg.sshKeyPaths = [];
-
-      secrets.ssh_config = {
-        sopsFile = ../secrets/ssh.yaml;
-        owner = "eva";
-        group = "users";
-        mode = "0600";
-      };
+    sshFile = lib.mkOption {
+      type = lib.types.nullOr lib.types.path;
+      default = null;
+      description = "Encrypted SOPS YAML file containing ssh_config";
     };
 
-    home-manager.users.eva = { config, ... }: {
-      home.file.".ssh/config".source =
-        config.lib.file.mkOutOfStoreSymlink
-          "/run/secrets/ssh_config";
+    keyFile = lib.mkOption {
+      type = lib.types.str;
+      default = "/var/lib/sops-nix/key.txt";
+      description = "Location of the machine's private age key";
     };
-
   };
+
+  config = lib.mkIf cfg.enable (
+    lib.mkMerge [
+      {
+        environment.systemPackages = with pkgs; [
+          sops
+          age
+        ];
+
+        sops = {
+          age = {
+            keyFile = cfg.keyFile;
+            generateKey = false;
+            sshKeyPaths = [ ];
+          };
+
+          gnupg.sshKeyPaths = [ ];
+        };
+      }
+
+      (lib.mkIf (cfg.sshFile != null) {
+        sops.secrets.ssh_config = {
+          sopsFile = cfg.sshFile;
+          owner = config.my.user.name;
+          group = "users";
+          mode = "0600";
+        };
+
+        home-manager.users.${config.my.user.name} = { config, ... }: {
+          home.file.".ssh/config".source = config.lib.file.mkOutOfStoreSymlink "/run/secrets/ssh_config";
+        };
+      })
+    ]
+  );
 }

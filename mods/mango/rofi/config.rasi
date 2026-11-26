@@ -3,7 +3,7 @@
 /* my rofi config, now with funny wallpaper colours :3 */
 
 configuration {
-    modes: "drun,run,window,calc,emoji,monitors:/home/eva/.config/rofi/bin/monitorctl.py,audio:/home/eva/.config/rofi/bin/audiocontrol.py";
+    modes: "drun,run,window,calc,emoji,monitors:mango-monitorctl,audio:mango-audiocontrol";
 
     font: "Noto Sans Mono 12";
     show-icons: true;

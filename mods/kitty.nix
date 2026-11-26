@@ -5,7 +5,7 @@
 
   config = lib.mkIf config.my.kitty.enable {
 
-    home-manager.users.eva = {
+    home-manager.users.${config.my.user.name} = {
       home.sessionVariables.TERMINAL = "kitty";
 
       programs.kitty = {

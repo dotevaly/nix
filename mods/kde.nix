@@ -25,7 +25,7 @@
       papirus-icon-theme
     ];
 
-    home-manager.users.eva = {
+    home-manager.users.${config.my.user.name} = {
       imports = [
         inputs.plasma-manager.homeModules.plasma-manager
       ];

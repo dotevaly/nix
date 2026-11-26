@@ -13,7 +13,7 @@
       nextcloud-client
     ];
 
-    home-manager.users.eva = {
+    home-manager.users.${config.my.user.name} = {
       xdg.configFile."autostart/nextcloud.desktop".source =
         "${pkgs.nextcloud-client}/share/applications/com.nextcloud.desktopclient.nextcloud.desktop";
     };

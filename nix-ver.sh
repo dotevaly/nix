@@ -96,7 +96,7 @@ audit() {
     printf '\n=== Personal configuration references ===\n'
 
     git grep -nE \
-        '(/home/eva|users\.eva|owner = "eva"|user = "eva")' \
+        '(/home/[a-z_][a-z0-9_-]*|users\.users\.[a-z_][a-z0-9_-]*|home-manager\.users\.[a-z_][a-z0-9_-]*)' \
         -- '*.nix' '*.conf' '*.rasi' '*.py' '*.sh' \
         ':!nix-ver.sh' || true
 
@@ -142,6 +142,8 @@ Commands:
   hosts         List registered hosts
   doctor        Show system diagnostics
   audit         Find non-portable configuration references
+  modules       Browse and select modules
+  link          Link /etc/nixos to the repository
   new-host      Run machine onboarding wizard
   secrets       Configure encrypted secrets
   export        Create clean public configuration
@@ -152,7 +154,7 @@ Environment:
 
 Examples:
   ./nix-ver.sh rebuild
-  NIX_HOST=Agony ./nix-ver.sh build
+  NIX_HOST=MyHost ./nix-ver.sh build
   ./nix-ver.sh doctor
 
 HELP
@@ -163,7 +165,10 @@ run_tool() {
     shift
 
     [[ -f "$ROOT/tools/$tool.sh" ]] ||
-        die "The $tool module has not been implemented yet."
+        {
+        printf '\nThe %s tool has not been implemented yet.\n' "$tool" >&2
+        return 1
+    }
 
     bash "$ROOT/tools/$tool.sh" "$@"
 }
@@ -189,6 +194,8 @@ menu() {
             "Update flake inputs" \
             "System generations" \
             "Rollback system" \
+            "Manage application modules" \
+            "Link /etc/nixos" \
             "Register new machine" \
             "Configure encrypted secrets" \
             "Export public configuration" \
@@ -198,18 +205,21 @@ menu() {
             "Exit")" || return 0
 
         case "$choice" in
-            "Rebuild current system") rebuild switch ;;
-            "Build without activating") rebuild build ;;
-            "Update flake inputs") update ;;
-            "System generations") nixos-rebuild list-generations ;;
-            "Rollback system") rollback ;;
-            "Register new machine") run_tool setup ;;
-            "Configure encrypted secrets") run_tool secrets ;;
-            "Export public configuration") run_tool export ;;
-            "Portability audit") audit ;;
-            "System diagnostics") doctor ;;
-            "Help") help_menu ;;
+            "Rebuild current system") rebuild switch || printf "\\nOperation failed or cancelled.\\n" ;;
+            "Build without activating") rebuild build || printf "\\nOperation failed or cancelled.\\n" ;;
+            "Update flake inputs") update || printf "\\nOperation failed or cancelled.\\n" ;;
+            "System generations") nixos-rebuild list-generations || printf "\\nOperation failed or cancelled.\\n" ;;
+            "Rollback system") rollback || printf "\\nOperation failed or cancelled.\\n" ;;
+            "Manage application modules") run_tool modules || true ;;
+            "Link /etc/nixos") run_tool link-config || true ;;
+            "Register new machine") run_tool setup || printf "\\nOperation failed or cancelled.\\n" ;;
+            "Configure encrypted secrets") run_tool secrets || printf "\\nOperation failed or cancelled.\\n" ;;
+            "Export public configuration") run_tool export || printf "\\nOperation failed or cancelled.\\n" ;;
+            "Portability audit") audit || printf "\\nOperation failed or cancelled.\\n" ;;
+            "System diagnostics") doctor || printf "\\nOperation failed or cancelled.\\n" ;;
+            "Help") help_menu || printf "\\nOperation failed or cancelled.\\n" ;;
             "Exit") return 0 ;;
+
         esac
 
         printf '\n'
@@ -235,6 +245,8 @@ case "${1:-menu}" in
     doctor) doctor ;;
     audit) audit ;;
     new-host) run_tool setup ;;
+    modules) run_tool modules ;;
+    link) run_tool link-config ;;
     secrets) run_tool secrets ;;
     export) run_tool export ;;
     help|-h|--help) help_menu ;;

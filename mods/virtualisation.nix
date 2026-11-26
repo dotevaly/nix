@@ -35,7 +35,7 @@ in
         programs.virt-manager.enable = true;
         virtualisation.spiceUSBRedirection.enable = true;
 
-        users.users.eva.extraGroups = [
+        users.users.${config.my.user.name}.extraGroups = [
           "libvirtd"
           "kvm"
         ];
