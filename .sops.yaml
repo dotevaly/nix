@@ -1,0 +1,16 @@
+keys:
+  - &personal age166zg37nn676rdaew4ap9pkj3q0jsj4273343l6dqecyr3zsstgaqm6u94m
+  - &agony age1e2elhnxr4x3mp2347k53jw533myql384hgpaevnsqfyqv9mun9xqlglfw9
+
+creation_rules:
+  - path_regex: secrets/.*\.yaml$
+    key_groups:
+      - age:
+          - *personal
+          - *agony
+
+  - path_regex: hosts/agony/secrets\.yaml$
+    key_groups:
+      - age:
+          - *personal
+          - *agony

@@ -3,12 +3,21 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    sops-nix = {
+      url = "github:Mic92/sops-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, ... }@inputs: {
+  outputs = { self, nixpkgs, home-manager, sops-nix, ... }@inputs: {
     nixosConfigurations = {
-
-      agony = nixpkgs.lib.nixosSystem {
+      Agony = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
 
         specialArgs = {
@@ -16,11 +25,12 @@
         };
 
         modules = [
+          home-manager.nixosModules.home-manager
+          sops-nix.nixosModules.sops
           ./hosts/agony
           ./mods
         ];
       };
-
     };
   };
 }
