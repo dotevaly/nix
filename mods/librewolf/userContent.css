@@ -1,0 +1,53 @@
+/* Universal monospace and square corners */
+
+*,
+*::before,
+*::after {
+    font-family: "Noto Sans Mono", monospace !important;
+    border-radius: 0px !important;
+}
+
+input,
+textarea,
+select,
+button,
+code,
+pre,
+kbd,
+samp {
+    font-family: "Noto Sans Mono", monospace !important;
+}
+
+/* LibreWolf internal pages */
+
+@-moz-document url-prefix("about:") {
+    :root {
+        color-scheme: dark !important;
+        --in-content-page-background: #000000 !important;
+        --in-content-page-color: #dddddd !important;
+        --in-content-box-background: #080808 !important;
+        --in-content-box-border-color: #333333 !important;
+        --in-content-button-background: #181818 !important;
+        --in-content-button-background-hover: #252525 !important;
+    }
+
+    html,
+    body {
+        background-color: #000000 !important;
+        color: #dddddd !important;
+    }
+}
+
+/* Pure black new tab page */
+
+@-moz-document url("about:home"), url("about:newtab") {
+    :root {
+        --newtab-background-color: #000000 !important;
+        --newtab-background-color-secondary: #111111 !important;
+        --newtab-text-primary-color: #dddddd !important;
+    }
+
+    body {
+        background-color: #000000 !important;
+    }
+}

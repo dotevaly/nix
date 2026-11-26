@@ -1,0 +1,82 @@
+* {
+    background: #000000;
+    foreground: #dddddd;
+    selected: #252525;
+    accent: #bc9ddd;
+    border-color: #444444;
+
+    background-color: transparent;
+    text-color: @foreground;
+    border-radius: 0px;
+    spacing: 0px;
+}
+
+window {
+    width: 650px;
+    location: center;
+    background-color: @background;
+    border: 2px;
+    border-color: @border-color;
+    padding: 12px;
+}
+
+mainbox {
+    children: [ inputbar, mode-switcher, listview ];
+    spacing: 8px;
+}
+
+inputbar {
+    children: [ prompt, entry ];
+    background-color: #111111;
+    padding: 10px;
+    spacing: 10px;
+}
+
+prompt {
+    text-color: @accent;
+}
+
+entry {
+    placeholder: "Search...";
+}
+
+mode-switcher {
+    spacing: 4px;
+}
+
+button {
+    padding: 8px;
+    background-color: #111111;
+    cursor: pointer;
+}
+
+button selected {
+    background-color: @selected;
+    text-color: @accent;
+}
+
+listview {
+    lines: 9;
+    columns: 1;
+    fixed-height: true;
+    scrollbar: false;
+    spacing: 2px;
+}
+
+element {
+    padding: 8px;
+    spacing: 10px;
+}
+
+element selected {
+    background-color: @selected;
+    text-color: @accent;
+}
+
+element-icon {
+    size: 24px;
+}
+
+element-text {
+    vertical-align: 0.5;
+}

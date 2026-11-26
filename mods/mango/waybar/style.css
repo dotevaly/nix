@@ -1,0 +1,205 @@
+@define-color background #000000;
+@define-color foreground #dddddd;
+@define-color accent #bc9ddd;
+@define-color muted #777777;
+@define-color selected #252525;
+@define-color critical #ff5555;
+@define-color success #81c995;
+@define-color warning #e5c07b;
+@define-color secondary #7eb5e6;
+@define-color accent_alt #a8c7fa;
+
+@import url("../../.cache/mango-theme/waybar.css");
+
+* {
+    font-family: "Noto Sans Mono", "Symbols Nerd Font Mono", monospace;
+    font-size: 13px;
+    border-radius: 0;
+    border: none;
+    min-height: 0;
+}
+
+window#waybar {
+    background-color: @background;
+    color: @foreground;
+    border-bottom: 1px solid #222222;
+}
+
+button {
+    background: transparent;
+    color: @foreground;
+    box-shadow: none;
+    text-shadow: none;
+    border-radius: 0;
+}
+
+button:hover {
+    background: @selected;
+    box-shadow: inset 0 -2px @accent;
+}
+
+#custom-logo {
+    font-size: 22px;
+    color: @secondary;
+    padding: 0 8px;
+}
+
+#custom-logo:hover {
+    color: @accent;
+}
+
+#custom-separator {
+    color: @muted;
+    padding: 0 2px;
+}
+
+#workspaces button {
+    padding: 0 7px;
+    background: transparent;
+    color: @muted;
+}
+
+#workspaces button.occupied {
+    color: @foreground;
+}
+
+#workspaces button.active,
+#workspaces button.focused {
+    background-color: @selected;
+    color: #ffffff;
+    box-shadow: inset 0 -2px @accent;
+}
+
+#workspaces button.urgent {
+    background-color: @critical;
+    color: #000000;
+}
+
+#workspaces button:hover {
+    background-color: @selected;
+}
+
+#layout,
+#mode {
+    color: @accent;
+    padding: 0 6px;
+}
+
+#window {
+    color: @foreground;
+    padding: 0 10px;
+}
+
+#clock,
+#battery,
+#cpu,
+#memory,
+#temperature,
+#backlight,
+#network,
+#pulseaudio,
+#wireplumber,
+#tray,
+#idle_inhibitor,
+#scratchpad,
+#power-profiles-daemon,
+#mpris,
+#keyboard-state {
+    padding: 0 7px;
+    color: @foreground;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: @success;
+}
+
+#battery.warning:not(.charging) {
+    color: @warning;
+}
+
+#battery.critical:not(.charging),
+#temperature.critical,
+#network.disconnected {
+    color: @critical;
+}
+
+#power-profiles-daemon.performance {
+    color: @critical;
+}
+
+#power-profiles-daemon.power-saver {
+    color: @success;
+}
+
+#pulseaudio.muted {
+    color: @muted;
+}
+
+#idle_inhibitor.activated {
+    background-color: @selected;
+    color: @accent;
+}
+
+#mpris {
+    color: @accent;
+}
+
+#mpris.paused {
+    color: @muted;
+}
+
+#custom-colors {
+    font-size: 18px;
+    padding: 0 8px;
+    color: @accent;
+}
+
+#custom-colors:hover {
+    color: #ffffff;
+}
+
+#custom-power {
+    font-size: 17px;
+    padding: 0 9px;
+    color: @foreground;
+}
+
+#custom-power:hover {
+    color: @critical;
+}
+
+#tray > .needs-attention {
+    background-color: #442222;
+}
+
+#keyboard-state > label {
+    padding: 0 4px;
+}
+
+#keyboard-state > label.locked {
+    color: @accent;
+}
+
+tooltip {
+    background: #080808;
+    border: 1px solid @muted;
+}
+
+tooltip label {
+    color: @foreground;
+}
+
+menu {
+    background: #080808;
+    color: @foreground;
+    border: 1px solid @muted;
+}
+
+menuitem {
+    padding: 6px 10px;
+}
+
+menuitem:hover {
+    background: @selected;
+}

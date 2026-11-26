@@ -1,0 +1,193 @@
+/* Pure Black / Square / Monospace */
+
+:root {
+    color-scheme: dark !important;
+
+    --border-radius-xsmall: 0px !important;
+    --border-radius-small: 0px !important;
+    --border-radius-medium: 0px !important;
+    --border-radius-large: 0px !important;
+    --border-radius-xlarge: 0px !important;
+    --border-radius-circle: 0px !important;
+
+    --tab-border-radius: 0px !important;
+    --toolbarbutton-border-radius: 0px !important;
+    --button-border-radius: 0px !important;
+    --urlbar-icon-border-radius: 0px !important;
+    --arrowpanel-border-radius: 0px !important;
+    --arrowpanel-menuitem-border-radius: 0px !important;
+
+    --lwt-accent-color: #000000 !important;
+    --lwt-accent-color-inactive: #000000 !important;
+    --lwt-text-color: #dddddd !important;
+
+    --toolbar-bgcolor: #000000 !important;
+    --toolbar-color: #dddddd !important;
+    --toolbar-field-background-color: #000000 !important;
+    --toolbar-field-focus-background-color: #000000 !important;
+    --toolbar-field-color: #eeeeee !important;
+    --toolbar-field-focus-color: #ffffff !important;
+    --toolbar-field-border-color: #333333 !important;
+    --toolbar-field-focus-border-color: #666666 !important;
+
+    --toolbarbutton-hover-background: #181818 !important;
+    --toolbarbutton-active-background: #252525 !important;
+
+    --lwt-selected-tab-background-color: #181818 !important;
+    --tab-selected-bgcolor: #181818 !important;
+    --tab-selected-textcolor: #ffffff !important;
+
+    --arrowpanel-background: #000000 !important;
+    --arrowpanel-color: #dddddd !important;
+    --arrowpanel-border-color: #333333 !important;
+
+    --panel-background: #000000 !important;
+    --panel-color: #dddddd !important;
+    --panel-border-color: #333333 !important;
+
+    --sidebar-background-color: #000000 !important;
+    --sidebar-text-color: #dddddd !important;
+    --chrome-content-separator-color: #222222 !important;
+}
+
+/* Absolutely no rounded corners */
+
+*,
+*::before,
+*::after {
+    border-radius: 0px !important;
+}
+
+/* Monospace browser typography */
+
+window,
+toolbar,
+tab,
+label,
+description,
+button,
+menu,
+menuitem,
+textbox,
+input {
+    font-family: "Noto Sans Mono", monospace !important;
+}
+
+/* Main browser surfaces */
+
+#main-window,
+#navigator-toolbox,
+#titlebar,
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#toolbar-menubar,
+#sidebar-box,
+#sidebar-header,
+#sidebar-main,
+#sidebar-splitter,
+#browser,
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels {
+    background-color: #000000 !important;
+    background-image: none !important;
+    color: #dddddd !important;
+}
+
+/* Tabs */
+
+.tab-background {
+    border-radius: 0px !important;
+    box-shadow: none !important;
+    background-color: #000000 !important;
+}
+
+.tabbrowser-tab[selected] .tab-background,
+.tabbrowser-tab[multiselected] .tab-background {
+    background-color: #181818 !important;
+    border-top: 2px solid #aaaaaa !important;
+}
+
+.tabbrowser-tab:not([selected]):hover .tab-background {
+    background-color: #111111 !important;
+}
+
+.tab-label {
+    color: #bbbbbb !important;
+}
+
+.tabbrowser-tab[selected] .tab-label {
+    color: #ffffff !important;
+}
+
+/* Address bar */
+
+#urlbar-background,
+#searchbar {
+    background-color: #000000 !important;
+    border: 1px solid #333333 !important;
+    box-shadow: none !important;
+    border-radius: 0px !important;
+}
+
+#urlbar[focused] #urlbar-background {
+    border-color: #777777 !important;
+}
+
+#urlbar-input,
+.searchbar-textbox {
+    font-family: "Noto Sans Mono", monospace !important;
+    color: #eeeeee !important;
+}
+
+.urlbarView {
+    background-color: #000000 !important;
+    color: #dddddd !important;
+}
+
+.urlbarView-row[selected],
+.urlbarView-row:hover {
+    background-color: #181818 !important;
+}
+
+/* Menus and panels */
+
+panel,
+menupopup,
+.panel-arrowcontent {
+    --panel-background: #000000 !important;
+    --panel-color: #dddddd !important;
+    --panel-border-color: #333333 !important;
+    --panel-border-radius: 0px !important;
+}
+
+menuitem:hover,
+menu:hover,
+.subviewbutton:hover,
+toolbarbutton:hover {
+    --toolbarbutton-hover-background: #181818 !important;
+}
+
+menuseparator,
+toolbarseparator {
+    border-color: #222222 !important;
+}
+
+/* Remove decorative shadows */
+
+#navigator-toolbox,
+#nav-bar,
+#TabsToolbar {
+    box-shadow: none !important;
+    border-image: none !important;
+}
+
+/* Square browser content */
+
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserContainer,
+.browserStack,
+browser {
+    border-radius: 0px !important;
+}

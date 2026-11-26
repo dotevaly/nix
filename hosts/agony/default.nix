@@ -33,6 +33,57 @@
 
   # Modules
   my = {
+    user.name = "eva";
+    ai = {
+      enable = true;
+      backend = "cuda";
+      openWebUI.enable = true;
+      intelNpu.enable = true;
+      cudaToolkit.enable = true;
+    };
+
+    virtualisation = {
+      enable = true;
+      libvirt.enable = true;
+      containers.enable = true;
+    };
+
+    networking.enable = true;
+    music.enable = true;
+    development.enable = true;
+    cad.enable = true;
+    engineering.enable = true;
+    pywal.enable = true;
+    nextcloud.enable = true;
+    mango.enable = true;
+    kitty.enable = true;
+    fonts.enable = true;
+    librewolf.enable = true;
+    intel = {
+      enable = true;
+      xe = {
+        enable = true;
+        deviceId = "7d51";
+      };
+    };
+
+    nvidia = {
+      enable = true;
+      intelBusId = "PCI:0:2:0";
+      nvidiaBusId = "PCI:1:0:0";
+    };
+
+    thinkpad = {
+      enable = true;
+      battery = {
+        enable = true;
+        start = 75;
+        stop = 95;
+      };
+    };
+
+    fingerprint.enable = true;
+
     standard.enable = true;
     shell.enable = true;
     secrets.enable = true;

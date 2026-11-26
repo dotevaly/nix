@@ -1,0 +1,121 @@
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
+
+{
+  imports = [
+    inputs.mangowm.nixosModules.mango
+  ];
+
+  options.my.mango.enable = lib.mkEnableOption "Mango Wayland desktop";
+
+  config = lib.mkIf config.my.mango.enable {
+
+    programs.mango = {
+      enable = true;
+      addLoginEntry = true;
+    };
+
+    security.polkit.enable = true;
+
+    environment.systemPackages = with pkgs; [
+      # Desktop
+      waybar
+      (rofi.override {
+        plugins = [
+          rofi-calc
+          rofi-emoji
+        ];
+      })
+      pulseaudio
+      python3
+      mako
+      libnotify
+      networkmanagerapplet
+      blueman
+      pavucontrol
+      kdePackages.polkit-kde-agent-1
+
+      # Wallpaper
+      awww
+
+      # Lock screen and idle
+      swaylock
+      swayidle
+
+      # Screenshots and clipboard
+      grim
+      slurp
+      wl-clipboard
+      cliphist
+
+      # Hardware controls
+      brightnessctl
+      playerctl
+      pamixer
+      wireplumber
+
+      # Wayland utilities
+      wlr-randr
+      wev
+      wayland-utils
+
+      # Utilities
+      jq
+      procps
+      psmisc
+      util-linux
+    ];
+
+    security.pam.services.swaylock = { };
+
+    home-manager.users.eva = {
+      xdg.configFile = {
+        "rofi/bin/monitorctl.py" = {
+          source = ./mango/rofi/bin/monitorctl.py;
+          executable = true;
+        };
+
+        "rofi/bin/audiocontrol.py" = {
+          source = ./mango/rofi/bin/audiocontrol.py;
+          executable = true;
+        };
+
+        "mango/scripts/start-desktop.sh" = {
+          source = ./mango/scripts/start-desktop.sh;
+          executable = true;
+        };
+
+        "mango/scripts/wallpaper-theme.sh" = {
+          source = ./mango/scripts/wallpaper-theme.sh;
+          executable = true;
+        };
+
+        "mango/config.conf".text = builtins.readFile ./mango/config.conf + ''
+          exec_once=${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1
+        '';
+
+        "mango/scripts/wallpaper.sh" = {
+          source = ./mango/scripts/wallpaper.sh;
+          executable = true;
+        };
+
+        "waybar/config.jsonc".source = ./mango/waybar/config.jsonc;
+
+        "waybar/style.css".source = ./mango/waybar/style.css;
+
+        "waybar/power_menu.xml".source = ./mango/waybar/power_menu.xml;
+
+        "rofi/config.rasi".source = ./mango/rofi/config.rasi;
+
+        "rofi/theme.rasi".source = ./mango/rofi/theme.rasi;
+
+        "mako/config".source = ./mango/mako/config;
+      };
+    };
+  };
+}

@@ -1,10 +1,16 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 
 {
-  options.my.kde.enable =
-    lib.mkEnableOption "KDE Plasma desktop";
+  options.my.kde.enable = lib.mkEnableOption "KDE Plasma desktop";
 
   config = lib.mkIf config.my.kde.enable {
+
     services.xserver.enable = true;
     services.displayManager.sddm.enable = true;
     services.desktopManager.plasma6.enable = true;
@@ -12,6 +18,79 @@
     services.xserver.xkb = {
       layout = "us";
       variant = "euro";
+    };
+
+    environment.systemPackages = with pkgs; [
+      plasma-overdose-kde-theme
+      papirus-icon-theme
+    ];
+
+    home-manager.users.eva = {
+      imports = [
+        inputs.plasma-manager.homeModules.plasma-manager
+      ];
+
+      programs.plasma = {
+        enable = true;
+
+        # Preserve settings we don't explicitly manage
+        overrideConfig = false;
+
+        workspace = {
+          colorScheme = "BreezeDark";
+          theme = "breeze-dark";
+          iconTheme = "Papirus-Dark";
+          widgetStyle = "Breeze";
+        };
+
+        fonts = {
+          general = {
+            family = "Noto Sans";
+            pointSize = 10;
+          };
+
+          fixedWidth = {
+            family = "Noto Sans Mono";
+            pointSize = 10;
+          };
+
+          windowTitle = {
+            family = "Noto Sans Mono";
+            pointSize = 10;
+          };
+        };
+
+        hotkeys.commands."launch-kitty" = {
+          name = "Launch Kitty";
+          key = "Meta+Return";
+          command = "${pkgs.kitty}/bin/kitty";
+        };
+
+        shortcuts = {
+          kwin = {
+            "Window Close" = "Meta+Q";
+          };
+
+          "services/org.kde.konsole.desktop" = {
+            "_launch" = [ ];
+          };
+        };
+
+        configFile = {
+          kdeglobals.General = {
+            TerminalApplication = "kitty";
+            TerminalService = "kitty.desktop";
+          };
+
+          kwinrc."org.kde.kdecoration2" = {
+            library = "org.kde.kwin.aurorae";
+            theme = "Plasma-Overdose-KWinDeco";
+            ButtonsOnLeft = "";
+            ButtonsOnRight = "IAX";
+            BorderSize = "Normal";
+          };
+        };
+      };
     };
   };
 }
