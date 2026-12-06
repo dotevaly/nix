@@ -24,4 +24,10 @@
     installation_mode = "force_installed";
     install_url = "https://addons.mozilla.org/firefox/downloads/latest/ipvfoobarbaz/latest.xpi";
   };
+
+  # Dark Reader
+  "addon@darkreader.org" = {
+    installation_mode = "force_installed";
+    install_url = "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi";
+  };
 }

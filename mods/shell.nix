@@ -13,6 +13,7 @@
       curl
       nixfmt
       openssh
+      tree
     ];
 
     # Enable ZSH as the login shell
@@ -63,6 +64,7 @@
         shellAliases = {
           suvi = "sudo nvim";
           ll = "ls -lah";
+	  utgcc = "gcc -std=c99 -Wall -Werror -lm -o";
         };
 
         initContent = ''

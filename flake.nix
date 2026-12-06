@@ -2,6 +2,24 @@
   description = "NixOS fleet configuration";
 
   inputs = {
+    nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=v0.8.0";
+    wallass = {
+      url = "github:dotevaly/wallass";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    veila.url = "github:naurissteins/Veila";
+    veila.inputs.nixpkgs.follows = "nixpkgs";
+
+    nix-vscode-extensions = {
+      url = "github:nix-community/nix-vscode-extensions";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    sable = {
+      url = "git+https://git.sable.moe/SableClient/sable-next?ref=refs/tags/latest";
+    };
+
     mikuboot = {
       url = "gitlab:evysgarden/mikuboot";
       inputs.nixpkgs.follows = "nixpkgs";

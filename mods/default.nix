@@ -2,6 +2,13 @@
 
 {
   imports = [
+    ./flatpak.nix
+    ./wallpaper-effects.nix
+    ./wallass.nix
+    ./media.nix
+    ./lockscreen.nix
+    ./vscode.nix
+    ./sable.nix
     ./gaming.nix
     ./kwallet.nix
     ./plymouth.nix

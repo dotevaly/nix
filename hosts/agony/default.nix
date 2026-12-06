@@ -33,6 +33,20 @@
 
   # Modules
   my = {
+    media.enable = true;
+    lockscreen = {
+      enable = true;
+      fingerprint = true;
+      idleTimeout = 300;
+      lockBeforeSleep = true;
+    };
+
+    vscode = {
+      enable = true;
+      mutableExtensions = true;
+    };
+
+    sable.enable = true;
     gaming = {
       enable = true;
       steam.localTransfer = true;
@@ -113,4 +127,38 @@
   services.printing.enable = true;
 
   system.stateVersion = "26.05";
+
+  my.wallass.enable = true;
+
+  my.wallpaperEffects = {
+    enable = true;
+
+    model = "isnet-anime";
+    inpainting = "opencv";
+    resolution = 1024;
+
+    transition = {
+      effect = "layered";
+      backgroundEffect = "wave";
+      fallback = "fade";
+
+      fps = 60;
+
+      foregroundOut = 0.35;
+      backgroundDuration = 0.65;
+      foregroundIn = 0.45;
+    };
+  };
+
+  my.flatpak = {
+    enable = true;
+    autoUpdate = true;
+    updateInterval = "daily";
+    strict = false;
+
+    packages = [
+      "org.vinegarhq.Sober"
+    ];
+  };
+
 }

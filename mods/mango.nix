@@ -22,6 +22,13 @@
 
     security.polkit.enable = true;
 
+    xdg.portal.wlr.settings.screencast = {
+      chooser_type = "dmenu";
+      chooser_cmd = "${pkgs.rofi}/bin/rofi -dmenu -i -p 'Share screen'";
+      max_fps = 60;
+    };
+
+
     environment.systemPackages = with pkgs; [
       (writeShellScriptBin "mango-monitorctl" ''
         exec ${python3}/bin/python3 ${./mango/rofi/bin/monitorctl.py} "$@"
@@ -52,8 +59,6 @@
       awww
 
       # Lock screen and idle
-      swaylock
-      swayidle
 
       # Screenshots and clipboard
       grim
@@ -78,8 +83,6 @@
       psmisc
       util-linux
     ];
-
-    security.pam.services.swaylock = { };
 
     home-manager.users.${config.my.user.name} = {
       xdg.configFile = {

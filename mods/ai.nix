@@ -43,6 +43,13 @@ in
       enable = true;
       package = ollamaPackages.${cfg.backend};
 
+      environmentVariables = {
+        OLLAMA_CONTEXT_LENGTH = "65536";
+        OLLAMA_FLASH_ATTENTION = "1";
+        OLLAMA_KV_CACHE_TYPE = "q8_0";
+        OLLAMA_NUM_PARALLEL = "1";
+      };
+
       host = "127.0.0.1";
       port = 11434;
 
@@ -61,6 +68,7 @@ in
     environment.systemPackages =
       (with pkgs; [
         ollamaPackages.${cfg.backend}
+        opencode
         nvtopPackages.full
       ])
 

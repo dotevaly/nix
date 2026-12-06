@@ -38,6 +38,12 @@
       ffmpeg
       sox
       playerctl
+
+      # Music players
+      feishin
+      spotify
+      tauon
+
     ];
 
     environment.variables = {
