@@ -55,13 +55,13 @@ pci_to_nix_bus_id() {
 
 detect_intel_bus_id() {
     local addr
-    addr=$(detect_gpus | grep -i 'intel' | head -n1 | awk '{print $1}')
+    addr=$(detect_gpus | grep -iE 'intel|\[8086:' | head -n1 | awk '{print $1}')
     [[ -n "$addr" ]] && pci_to_nix_bus_id "$addr"
 }
 
 detect_nvidia_bus_id() {
     local addr
-    addr=$(detect_gpus | grep -i 'nvidia' | head -n1 | awk '{print $1}')
+    addr=$(detect_gpus | grep -iE 'nvidia|\[10de:' | head -n1 | awk '{print $1}')
     [[ -n "$addr" ]] && pci_to_nix_bus_id "$addr"
 }
 

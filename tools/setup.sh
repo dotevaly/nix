@@ -33,6 +33,7 @@ if ((${#missing[@]})); then
 fi
 
 source "$ROOT/tools/hardware.sh"
+source "$ROOT/tools/modules.sh"
 
 quote_nix() {
     jq -nr --arg value "$1" '$value | @json' |
@@ -177,26 +178,9 @@ profile=$(gum choose \
     --selected="$detected_chassis" \
     minimal laptop workstation server) || exit 0
 
-case "$profile" in
-    minimal)
-        defaults="shell"
-        ;;
-    laptop)
-        defaults="shell,standard,fonts,audio,kde,kitty,librewolf"
-        ;;
-    workstation)
-        defaults="shell,standard,fonts,audio,kde,kitty,librewolf,development,networking"
-        ;;
-    server)
-        defaults="shell,networking"
-        ;;
-esac
+defaults="$(profile_default_modules "$profile")"
 
-modules=(
-    shell standard fonts audio kde mango kitty pywal
-    librewolf nextcloud engineering cad development vscode
-    music networking ai virtualisation gaming
-)
+modules=("${ALL_MODULES[@]}")
 
 selected=$(gum choose \
     --no-limit \
@@ -228,6 +212,11 @@ printf '\nDetected hardware modules:\n'
 printf '  Intel GPU: %s\n' "$hw_intel"
 printf '  NVIDIA GPU: %s\n' "$hw_nvidia"
 printf '  ThinkPad: %s\n' "$hw_thinkpad"
+
+if [[ "$hw_nvidia" == true && ( -z "$intel_bus_id" || -z "$nvidia_bus_id" ) ]]; then
+    printf '  Note: my.nvidia requires both Intel and NVIDIA PCI bus IDs (PRIME hybrid).\n'
+    printf '        Skipping my.nvidia automatically; configure it later with tools/edit.sh if needed.\n'
+fi
 
 # AI configuration
 backend=cpu
@@ -426,13 +415,9 @@ NIXCONF
         printf '    intel.enable = true;\n'
     fi
 
-    if [[ "$hw_nvidia" == true ]]; then
-        if [[ -n "$intel_bus_id" && -n "$nvidia_bus_id" ]]; then
-            printf '    nvidia = {\n      enable = true;\n      intelBusId = "%s";\n      nvidiaBusId = "%s";\n    };\n' \
-                "$intel_bus_id" "$nvidia_bus_id"
-        else
-            printf '    nvidia.enable = true;\n'
-        fi
+    if [[ "$hw_nvidia" == true && -n "$intel_bus_id" && -n "$nvidia_bus_id" ]]; then
+        printf '    nvidia = {\n      enable = true;\n      intelBusId = "%s";\n      nvidiaBusId = "%s";\n    };\n' \
+            "$intel_bus_id" "$nvidia_bus_id"
     fi
 
     if [[ "$hw_thinkpad" == true ]]; then
