@@ -59,7 +59,6 @@ let
     # Web development
     "ecmel.vscode-html-css"
     "firefox-devtools.vscode-firefox-debug"
-    "ms-edgedevtools.vscode-edge-devtools"
     "ritwickdey.liveserver"
 
     # Databases
@@ -67,7 +66,6 @@ let
     "cweijan.dbclient-jdbc"
 
     # Git and project management
-    "alefragnani.project-manager"
     "codezombiech.gitignore"
     "mhutchie.git-graph"
     "shaharkazaz.git-merger"
