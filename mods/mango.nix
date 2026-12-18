@@ -15,6 +15,13 @@
 
   config = lib.mkIf config.my.mango.enable {
 
+    my.fonts.enable = lib.mkDefault true;
+    my.audio.enable = lib.mkDefault true;
+    my.kitty.enable = lib.mkDefault true;
+    my.pywal.enable = lib.mkDefault true;
+
+    services.displayManager.sddm.enable = lib.mkDefault true;
+
     programs.mango = {
       enable = true;
       addLoginEntry = true;

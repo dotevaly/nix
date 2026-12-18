@@ -26,6 +26,45 @@ detect_gpus() {
         true
 }
 
+detect_thinkpad() {
+    grep -qi 'thinkpad' /sys/class/dmi/id/product_version /sys/class/dmi/id/sys_vendor 2>/dev/null
+}
+
+detect_nvidia() {
+    detect_gpus | grep -qi 'nvidia'
+}
+
+detect_intel_gpu() {
+    detect_gpus | grep -qi 'intel'
+}
+
+detect_fingerprint() {
+    lsusb 2>/dev/null | grep -qiE 'fingerprint|synaptics|goodix|elan|validity|authentec|fpc|focaltech'
+}
+
+pci_to_nix_bus_id() {
+    # Convert 0000:01:00.0 -> PCI:1:0:0
+    local addr="$1"
+    addr="${addr#*:}"
+    local bus="${addr%%:*}"
+    local rest="${addr#*:}"
+    local dev="${rest%%.*}"
+    local func="${rest#*.}"
+    printf 'PCI:%d:%d:%d\n' "0x$bus" "0x$dev" "0x$func"
+}
+
+detect_intel_bus_id() {
+    local addr
+    addr=$(detect_gpus | grep -i 'intel' | head -n1 | awk '{print $1}')
+    [[ -n "$addr" ]] && pci_to_nix_bus_id "$addr"
+}
+
+detect_nvidia_bus_id() {
+    local addr
+    addr=$(detect_gpus | grep -i 'nvidia' | head -n1 | awk '{print $1}')
+    [[ -n "$addr" ]] && pci_to_nix_bus_id "$addr"
+}
+
 hardware_summary() {
     printf 'Hostname:     %s\n' "$(hostname)"
     printf 'Architecture: %s\n' "$(uname -m)"

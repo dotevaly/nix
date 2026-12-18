@@ -166,8 +166,10 @@ state=$(gum input \
     die "Invalid system.stateVersion."
 
 # Profile
+detected_chassis="$(detect_chassis)"
 profile=$(gum choose \
-    --header "Machine profile; detected: $(detect_chassis)" \
+    --header "Machine profile; detected: $detected_chassis" \
+    --selected="$detected_chassis" \
     minimal laptop workstation server) || exit 0
 
 case "$profile" in
@@ -197,23 +199,30 @@ selected=$(gum choose \
     --header "Select application modules" \
     "${modules[@]}") || exit 0
 
-# Basic dependencies
-if has_module mango; then
-    add_module fonts
-    add_module kitty
-    add_module audio
-    add_module pywal
-fi
-
-if has_module kde; then
-    add_module fonts
-    add_module kitty
-    add_module audio
-fi
-
 if has_module music; then
     add_module audio
 fi
+
+# Hardware detection
+hw_intel=false
+hw_nvidia=false
+hw_thinkpad=false
+intel_bus_id=""
+nvidia_bus_id=""
+
+detect_intel_gpu && hw_intel=true
+detect_nvidia && hw_nvidia=true
+detect_thinkpad && hw_thinkpad=true
+
+if [[ "$hw_intel" == true && "$hw_nvidia" == true ]]; then
+    intel_bus_id="$(detect_intel_bus_id || true)"
+    nvidia_bus_id="$(detect_nvidia_bus_id || true)"
+fi
+
+printf '\nDetected hardware modules:\n'
+printf '  Intel GPU: %s\n' "$hw_intel"
+printf '  NVIDIA GPU: %s\n' "$hw_nvidia"
+printf '  ThinkPad: %s\n' "$hw_thinkpad"
 
 # AI configuration
 backend=cpu
@@ -230,8 +239,14 @@ if has_module ai; then
 fi
 
 # Authentication
+default_auth="Password only"
+if detect_fingerprint; then
+    default_auth="Fingerprint"
+fi
+
 auth=$(gum choose \
     --header "Biometric authentication" \
+    --selected="$default_auth" \
     "Password only" \
     "Fingerprint" \
     "Howdy" \
@@ -273,13 +288,20 @@ fi
 temporary="$(mktemp -d)"
 trap 'rm -rf -- "$temporary"' EXIT
 
-mkdir -p "$temporary/base"
-
-cp "$base/configuration.nix" \
-    "$temporary/base/configuration.nix"
-
 cp "$base/hardware-configuration.nix" \
-    "$temporary/base/hardware-configuration.nix"
+    "$temporary/hardware-configuration.nix"
+
+# Extract any LUKS disk encryption lines from configuration.nix
+luks_lines=$(
+    grep -E '^[[:space:]]*boot\.initrd\.luks\.' "$base/configuration.nix" || true
+)
+
+if [[ -d /sys/firmware/efi ]]; then
+    bootloader_nix="  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;"
+else
+    bootloader_nix="  boot.loader.grub.enable = true;"
+fi
 
 {
     cat <<NIXCONF
@@ -287,20 +309,33 @@ cp "$base/hardware-configuration.nix" \
 
 {
   imports = [
-    ./base/configuration.nix
+    ./hardware-configuration.nix
   ];
 
-  networking.hostName = lib.mkForce $(quote_nix "$host");
+  networking.hostName = $(quote_nix "$host");
+  networking.networkmanager.enable = true;
 
-  time.timeZone = lib.mkForce $(quote_nix "$timezone");
-  i18n.defaultLocale = lib.mkForce $(quote_nix "$locale");
+$bootloader_nix
+
+$luks_lines
+
+  time.timeZone = $(quote_nix "$timezone");
+  i18n.defaultLocale = $(quote_nix "$locale");
 
   services.xserver.xkb = {
-    layout = lib.mkForce $(quote_nix "$keyboard");
-    variant = lib.mkForce $(quote_nix "$variant");
+    layout = $(quote_nix "$keyboard");
+    variant = $(quote_nix "$variant");
   };
 
-  system.stateVersion = lib.mkForce $(quote_nix "$state");
+  users.users.\${config.my.user.name} = {
+    isNormalUser = true;
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+    ];
+  };
+
+  system.stateVersion = $(quote_nix "$state");
 
   home-manager.users.\${config.my.user.name}.home.stateVersion =
     $(quote_nix "$state");
@@ -348,6 +383,23 @@ NIXCONF
     if has_module virtualisation; then
         printf '    virtualisation.libvirt.enable = true;\n'
         printf '    virtualisation.containers.enable = true;\n'
+    fi
+
+    if [[ "$hw_intel" == true ]]; then
+        printf '    intel.enable = true;\n'
+    fi
+
+    if [[ "$hw_nvidia" == true ]]; then
+        if [[ -n "$intel_bus_id" && -n "$nvidia_bus_id" ]]; then
+            printf '    nvidia = {\n      enable = true;\n      intelBusId = "%s";\n      nvidiaBusId = "%s";\n    };\n' \
+                "$intel_bus_id" "$nvidia_bus_id"
+        else
+            printf '    nvidia.enable = true;\n'
+        fi
+    fi
+
+    if [[ "$hw_thinkpad" == true ]]; then
+        printf '    thinkpad.enable = true;\n'
     fi
 
     printf '  };\n}\n'

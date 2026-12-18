@@ -11,11 +11,15 @@
 
   config = lib.mkIf config.my.kde.enable {
 
+    my.fonts.enable = lib.mkDefault true;
+    my.audio.enable = lib.mkDefault true;
+    my.kitty.enable = lib.mkDefault true;
+
     services.xserver.enable = true;
-    services.displayManager.sddm.enable = true;
+    services.displayManager.sddm.enable = lib.mkDefault true;
     services.desktopManager.plasma6.enable = true;
 
-    services.xserver.xkb = {
+    services.xserver.xkb = lib.mkDefault {
       layout = "us";
       variant = "euro";
     };
