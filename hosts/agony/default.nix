@@ -70,6 +70,7 @@
     engineering.enable = true;
     cad.enable = true;
     development.enable = true;
+    vscode.enable = true;
     music.enable = true;
     networking.enable = true;
     ai.enable = true;

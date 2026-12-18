@@ -194,7 +194,7 @@ esac
 
 modules=(
     shell standard fonts audio kde mango kitty pywal
-    librewolf nextcloud engineering cad development
+    librewolf nextcloud engineering cad development vscode
     music networking ai virtualisation gaming
 )
 
