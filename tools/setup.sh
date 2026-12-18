@@ -415,10 +415,6 @@ NIXCONF
     if has_module ai; then
         printf '    ai.backend = "%s";\n' "$backend"
         printf '    ai.openWebUI.enable = %s;\n' "$webui"
-
-        if [[ "$backend" == cuda ]]; then
-            printf '    ai.cudaToolkit.enable = true;\n'
-        fi
     fi
 
     if has_module virtualisation; then
