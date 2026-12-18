@@ -31,11 +31,11 @@ detect_thinkpad() {
 }
 
 detect_nvidia() {
-    detect_gpus | grep -qi 'nvidia'
+    detect_gpus | grep -qiE 'nvidia|\[10de:'
 }
 
 detect_intel_gpu() {
-    detect_gpus | grep -qi 'intel'
+    detect_gpus | grep -qiE 'intel|\[8086:'
 }
 
 detect_fingerprint() {

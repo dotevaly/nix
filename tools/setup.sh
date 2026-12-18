@@ -15,9 +15,14 @@ die() {
 
 missing=()
 
-for tool in gum jq; do
-    command -v "$tool" >/dev/null 2>&1 ||
-        missing+=("nixpkgs#$tool")
+for tool in gum jq lspci lsusb; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        case "$tool" in
+            lspci) missing+=("nixpkgs#pciutils") ;;
+            lsusb) missing+=("nixpkgs#usbutils") ;;
+            *) missing+=("nixpkgs#$tool") ;;
+        esac
+    fi
 done
 
 if ((${#missing[@]})); then
