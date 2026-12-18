@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="${NIX_REPO_URL:-https://codeberg.org/evaly/nix.git}"
+REPO_URL="${NIX_REPO_URL:-https://github.com/dotEvaly/nix.git}"
 REPO_DIR="${NIX_REPO_DIR:-$HOME/nix}"
 
 if [[ "$EUID" == 0 ]]; then
