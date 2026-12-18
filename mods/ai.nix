@@ -63,7 +63,7 @@ in
       openFirewall = false;
     };
 
-    hardware.cpu.intel.npu.enable = cfg.intelNpu.enable;
+    hardware.cpu.intel.npu.enable = lib.mkIf cfg.intelNpu.enable true;
 
     environment.systemPackages =
       (with pkgs; [
