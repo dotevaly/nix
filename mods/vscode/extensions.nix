@@ -79,10 +79,8 @@ let
     "ms-vscode.remote-explorer"
 
     # AI and Azure
+    "google.antigravity"
     "ollama.ollama"
-    "ms-azuretools.vscode-azure-github-copilot"
-    "ms-azuretools.vscode-azure-mcp-server"
-    "ms-azuretools.vscode-azureresourcegroups"
 
     # NixOS and development environments
     "jnoortheen.nix-ide"
