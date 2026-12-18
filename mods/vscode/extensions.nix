@@ -79,7 +79,7 @@ let
     "ms-vscode.remote-explorer"
 
     # AI and Azure
-    "google.antigravity"
+    "google.google-antigravity"
     "ollama.ollama"
 
     # NixOS and development environments
