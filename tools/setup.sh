@@ -297,11 +297,47 @@ luks_lines=$(
 )
 
 if [[ -d /sys/firmware/efi ]]; then
-    bootloader_nix="  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;"
+    bootloader_choice=$(gum choose \
+        --header "Bootloader (UEFI)" \
+        --selected="limine" \
+        limine grub systemd-boot) || exit 0
 else
-    bootloader_nix="  boot.loader.grub.enable = true;"
+    bootloader_choice=$(gum choose \
+        --header "Bootloader (Legacy BIOS)" \
+        --selected="grub" \
+        grub limine) || exit 0
 fi
+
+case "$bootloader_choice" in
+    limine)
+        if [[ -d /sys/firmware/efi ]]; then
+            bootloader_nix="  boot.loader.limine.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;"
+        else
+            bootloader_nix="  boot.loader.limine.enable = true;"
+        fi
+        ;;
+    grub)
+        if [[ -d /sys/firmware/efi ]]; then
+            bootloader_nix="  boot.loader.grub = {
+    enable = true;
+    efiSupport = true;
+    device = \"nodev\";
+    useOSProber = true;
+  };
+  boot.loader.efi.canTouchEfiVariables = true;"
+        else
+            bootloader_nix="  boot.loader.grub = {
+    enable = true;
+    useOSProber = true;
+  };"
+        fi
+        ;;
+    systemd-boot)
+        bootloader_nix="  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;"
+        ;;
+esac
 
 {
     cat <<NIXCONF
