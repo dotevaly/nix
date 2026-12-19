@@ -6,10 +6,30 @@ in
 {
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
 
-  nix.settings.experimental-features = [
-    "nix-command"
-    "flakes"
-  ];
+  nix = {
+    settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+      auto-optimise-store = true;
+    };
+
+    optimise = {
+      automatic = true;
+      dates = [ "weekly" ];
+    };
+  };
+
+  programs.nh = {
+    enable = true;
+    flake = "${user.home}/nix";
+    clean = {
+      enable = true;
+      dates = "daily";
+      extraArgs = "--keep 2";
+    };
+  };
 
   nixpkgs.config.allowUnfree = true;
 
