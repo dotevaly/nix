@@ -89,5 +89,7 @@
     virtualisation.libvirt.enable = true;
     virtualisation.containers.enable = true;
     amd.enable = true;
+    ai.llamaCpp.enable = true;
+    ai.llamaCpp.server.enable = true;
   };
 }
