@@ -69,6 +69,7 @@ in
       (with pkgs; [
         ollamaPackages.${cfg.backend}
         opencode
+        antigravity-cli
         nvtopPackages.full
       ])
 
