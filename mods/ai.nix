@@ -215,7 +215,7 @@ in
       (with pkgs; [
         opencode
         antigravity-cli
-        nvtopPackages.full
+        nvtop
       ])
 
       ++ lib.optionals cfg.ollama.enable [
