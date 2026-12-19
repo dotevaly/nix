@@ -194,27 +194,35 @@ fi
 
 # Hardware detection
 hw_intel=false
+hw_amd=false
 hw_nvidia=false
 hw_thinkpad=false
 intel_bus_id=""
+amdgpu_bus_id=""
 nvidia_bus_id=""
 
 detect_intel_gpu && hw_intel=true
+detect_amd_gpu && hw_amd=true
 detect_nvidia && hw_nvidia=true
 detect_thinkpad && hw_thinkpad=true
 
-if [[ "$hw_intel" == true && "$hw_nvidia" == true ]]; then
-    intel_bus_id="$(detect_intel_bus_id || true)"
+if [[ "$hw_nvidia" == true ]]; then
     nvidia_bus_id="$(detect_nvidia_bus_id || true)"
+    if [[ "$hw_intel" == true ]]; then
+        intel_bus_id="$(detect_intel_bus_id || true)"
+    elif [[ "$hw_amd" == true ]]; then
+        amdgpu_bus_id="$(detect_amd_bus_id || true)"
+    fi
 fi
 
 printf '\nDetected hardware modules:\n'
 printf '  Intel GPU: %s\n' "$hw_intel"
+printf '  AMD GPU: %s\n' "$hw_amd"
 printf '  NVIDIA GPU: %s\n' "$hw_nvidia"
 printf '  ThinkPad: %s\n' "$hw_thinkpad"
 
-if [[ "$hw_nvidia" == true && ( -z "$intel_bus_id" || -z "$nvidia_bus_id" ) ]]; then
-    printf '  Note: my.nvidia requires both Intel and NVIDIA PCI bus IDs (PRIME hybrid).\n'
+if [[ "$hw_nvidia" == true && ( ( -z "$intel_bus_id" && -z "$amdgpu_bus_id" ) || -z "$nvidia_bus_id" ) ]]; then
+    printf '  Note: my.nvidia requires both an iGPU (Intel or AMD) and NVIDIA PCI bus ID (PRIME hybrid).\n'
     printf '        Skipping my.nvidia automatically; configure it later with tools/edit.sh if needed.\n'
 fi
 
@@ -415,9 +423,16 @@ NIXCONF
         printf '    intel.enable = true;\n'
     fi
 
+    if [[ "$hw_amd" == true ]]; then
+        printf '    amd.enable = true;\n'
+    fi
+
     if [[ "$hw_nvidia" == true && -n "$intel_bus_id" && -n "$nvidia_bus_id" ]]; then
         printf '    nvidia = {\n      enable = true;\n      intelBusId = "%s";\n      nvidiaBusId = "%s";\n    };\n' \
             "$intel_bus_id" "$nvidia_bus_id"
+    elif [[ "$hw_nvidia" == true && -n "$amdgpu_bus_id" && -n "$nvidia_bus_id" ]]; then
+        printf '    nvidia = {\n      enable = true;\n      amdgpuBusId = "%s";\n      nvidiaBusId = "%s";\n    };\n' \
+            "$amdgpu_bus_id" "$nvidia_bus_id"
     fi
 
     if [[ "$hw_thinkpad" == true ]]; then

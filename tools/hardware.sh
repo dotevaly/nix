@@ -38,6 +38,10 @@ detect_intel_gpu() {
     detect_gpus | grep -qiE 'intel|\[8086:'
 }
 
+detect_amd_gpu() {
+    detect_gpus | grep -qiE '\[1002:|\bamd\b|\bati\b'
+}
+
 detect_fingerprint() {
     lsusb 2>/dev/null | grep -qiE 'fingerprint|synaptics|goodix|elan|validity|authentec|fpc|focaltech'
 }
@@ -56,6 +60,12 @@ pci_to_nix_bus_id() {
 detect_intel_bus_id() {
     local addr
     addr=$(detect_gpus | grep -iE 'intel|\[8086:' | head -n1 | awk '{print $1}')
+    [[ -n "$addr" ]] && pci_to_nix_bus_id "$addr"
+}
+
+detect_amd_bus_id() {
+    local addr
+    addr=$(detect_gpus | grep -iE '\[1002:|\bamd\b|\bati\b' | head -n1 | awk '{print $1}')
     [[ -n "$addr" ]] && pci_to_nix_bus_id "$addr"
 }
 

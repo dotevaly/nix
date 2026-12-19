@@ -211,8 +211,10 @@ load_state() {
               intel = my.intel.enable;
               intelXe = my.intel.xe.enable;
               intelXeDeviceId = if my.intel.xe.enable then my.intel.xe.deviceId else "";
+              amd = my.amd.enable;
               nvidia = my.nvidia.enable;
               intelBusId = if my.nvidia.enable then my.nvidia.intelBusId else "";
+              amdgpuBusId = if my.nvidia.enable then my.nvidia.amdgpuBusId else "";
               nvidiaBusId = if my.nvidia.enable then my.nvidia.nvidiaBusId else "";
               thinkpad = my.thinkpad.enable;
               thinkpadBattery = my.thinkpad.battery.enable;
@@ -695,6 +697,7 @@ edit_hardware() {
         choice=$(gum choose \
             --header "Configure hardware modules" \
             "Intel GPU" \
+            "AMD GPU" \
             "NVIDIA hybrid GPU" \
             "ThinkPad" \
             "Back") || return 0
@@ -740,46 +743,103 @@ edit_hardware() {
                 fi
                 ;;
 
+            "AMD GPU")
+                local cur_en new_en
+                cur_en="$(state_get '.hardware.amd')"
+                new_en="$(bool_confirm "Enable AMD graphics support (my.amd.enable)?" "$cur_en")" || continue
+
+                local ops="[]"
+                if [[ "$new_en" == "true" ]]; then
+                    [[ "$cur_en" != "true" ]] && ops=$(jq '. + [{op: "set", path: ["my", "amd", "enable"], value: true}]' <<< "$ops")
+                elif [[ "$cur_en" == "true" ]]; then
+                    ops=$(jq '. + [{op: "disable_module", module: "amd", force_false: false}]' <<< "$ops")
+                fi
+
+                if [[ "$(jq 'length' <<< "$ops")" -gt 0 ]]; then
+                    apply_ops "$ops"
+                    update_state --argjson e "$new_en" '.hardware.amd = $e'
+                fi
+                ;;
+
             "NVIDIA hybrid GPU")
-                local cur_en cur_ib cur_nb new_en new_ib new_nb
+                local cur_en cur_ib cur_ab cur_nb new_en new_ib new_ab new_nb igpu_default igpu_vendor
                 cur_en="$(state_get '.hardware.nvidia')"
                 cur_ib="$(state_get '.hardware.intelBusId')"
+                cur_ab="$(state_get '.hardware.amdgpuBusId')"
                 cur_nb="$(state_get '.hardware.nvidiaBusId')"
 
                 new_en="$(bool_confirm "Enable NVIDIA hybrid PRIME graphics (my.nvidia.enable)?" "$cur_en")" || continue
                 new_ib="$cur_ib"
+                new_ab="$cur_ab"
                 new_nb="$cur_nb"
 
                 if [[ "$new_en" == "true" ]]; then
-                    if [[ -z "$new_ib" ]] && command -v lspci >/dev/null 2>&1; then
-                        new_ib="$(detect_intel_bus_id || true)"
+                    igpu_default="Intel"
+                    if [[ -n "$cur_ab" && -z "$cur_ib" ]]; then
+                        igpu_default="AMD"
+                    elif [[ -z "$cur_ib" && -z "$cur_ab" ]] && command -v lspci >/dev/null 2>&1 && detect_amd_gpu; then
+                        igpu_default="AMD"
                     fi
+
+                    igpu_vendor=$(gum choose \
+                        --header "Integrated GPU vendor for PRIME hybrid" \
+                        --selected="$igpu_default" \
+                        "Intel" \
+                        "AMD") || continue
+
                     if [[ -z "$new_nb" ]] && command -v lspci >/dev/null 2>&1; then
                         new_nb="$(detect_nvidia_bus_id || true)"
                     fi
 
-                    new_ib=$(gum input \
-                        --header "Intel GPU PCI bus ID (required, e.g. PCI:0:2:0)" \
-                        --value "$new_ib") || continue
+                    if [[ "$igpu_vendor" == "Intel" ]]; then
+                        new_ab=""
+                        if [[ -z "$new_ib" ]] && command -v lspci >/dev/null 2>&1; then
+                            new_ib="$(detect_intel_bus_id || true)"
+                        fi
+                        new_ib=$(gum input \
+                            --header "Intel GPU PCI bus ID (required, e.g. PCI:0:2:0)" \
+                            --value "$new_ib") || continue
+                    else
+                        new_ib=""
+                        if [[ -z "$new_ab" ]] && command -v lspci >/dev/null 2>&1; then
+                            new_ab="$(detect_amd_bus_id || true)"
+                        fi
+                        new_ab=$(gum input \
+                            --header "AMD GPU PCI bus ID (required, e.g. PCI:6:0:0)" \
+                            --value "$new_ab") || continue
+                    fi
+
                     new_nb=$(gum input \
                         --header "NVIDIA GPU PCI bus ID (required, e.g. PCI:1:0:0)" \
                         --value "$new_nb") || continue
 
-                    if [[ -z "$new_ib" || -z "$new_nb" ]]; then
-                        printf 'Both intelBusId and nvidiaBusId are required by mods/nvidia.nix.\n'
+                    if [[ ( -z "$new_ib" && -z "$new_ab" ) || -z "$new_nb" ]]; then
+                        printf 'Both an iGPU bus ID (intelBusId or amdgpuBusId) and nvidiaBusId are required by mods/nvidia.nix.\n'
                         continue
                     fi
                 fi
 
                 local ops="[]"
                 if [[ "$new_en" == "true" ]]; then
-                    if [[ "$cur_en" != "true" || "$new_ib" != "$cur_ib" || "$new_nb" != "$cur_nb" ]]; then
-                        ops=$(jq --arg ib "$new_ib" --arg nb "$new_nb" \
+                    if [[ "$cur_en" != "true" || "$new_ib" != "$cur_ib" || "$new_ab" != "$cur_ab" || "$new_nb" != "$cur_nb" ]]; then
+                        ops=$(jq --arg nb "$new_nb" \
                             '. + [
                               {op: "set", path: ["my", "nvidia", "enable"], value: true},
-                              {op: "set", path: ["my", "nvidia", "intelBusId"], value: $ib},
                               {op: "set", path: ["my", "nvidia", "nvidiaBusId"], value: $nb}
                             ]' <<< "$ops")
+                        if [[ -n "$new_ib" ]]; then
+                            ops=$(jq --arg ib "$new_ib" \
+                                '. + [
+                                  {op: "set", path: ["my", "nvidia", "intelBusId"], value: $ib},
+                                  {op: "unset", path: ["my", "nvidia", "amdgpuBusId"]}
+                                ]' <<< "$ops")
+                        else
+                            ops=$(jq --arg ab "$new_ab" \
+                                '. + [
+                                  {op: "set", path: ["my", "nvidia", "amdgpuBusId"], value: $ab},
+                                  {op: "unset", path: ["my", "nvidia", "intelBusId"]}
+                                ]' <<< "$ops")
+                        fi
                     fi
                 elif [[ "$cur_en" == "true" ]]; then
                     ops=$(jq '. + [{op: "disable_module", module: "nvidia", force_false: false}]' <<< "$ops")
@@ -787,8 +847,8 @@ edit_hardware() {
 
                 if [[ "$(jq 'length' <<< "$ops")" -gt 0 ]]; then
                     apply_ops "$ops"
-                    update_state --argjson e "$new_en" --arg ib "$new_ib" --arg nb "$new_nb" \
-                        '.hardware.nvidia = $e | .hardware.intelBusId = $ib | .hardware.nvidiaBusId = $nb'
+                    update_state --argjson e "$new_en" --arg ib "$new_ib" --arg ab "$new_ab" --arg nb "$new_nb" \
+                        '.hardware.nvidia = $e | .hardware.intelBusId = $ib | .hardware.amdgpuBusId = $ab | .hardware.nvidiaBusId = $nb'
                 fi
                 ;;
 
@@ -993,7 +1053,7 @@ while true; do
         "Modules" \
         "Module options" \
         "Authentication (Fingerprint / Howdy)" \
-        "Hardware (Intel / NVIDIA / ThinkPad)" \
+        "Hardware (Intel / AMD / NVIDIA / ThinkPad)" \
         "User & locale" \
         "Open in \$EDITOR" \
         "Show diff" \
@@ -1012,7 +1072,7 @@ while true; do
         "Modules") edit_modules ;;
         "Module options") edit_module_options_menu ;;
         "Authentication (Fingerprint / Howdy)") edit_auth ;;
-        "Hardware (Intel / NVIDIA / ThinkPad)") edit_hardware ;;
+        "Hardware (Intel / AMD / NVIDIA / ThinkPad)") edit_hardware ;;
         "User & locale") edit_user_preferences ;;
         "Open in \$EDITOR") open_in_editor ;;
         "Show diff") show_diff ;;

@@ -33,6 +33,7 @@
     ./pywal.nix
     ./kitty.nix
     ./intel.nix
+    ./amd.nix
     ./nvidia.nix
     ./thinkpad.nix
     ./fingerprint.nix

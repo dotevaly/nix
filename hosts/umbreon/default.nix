@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   imports = [
@@ -8,12 +8,14 @@
   networking.hostName = "Umbreon";
   networking.networkmanager.enable = true;
 
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+
   boot.loader.limine.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
   boot.initrd.luks.devices."luks-bb6c6b12-f739-4e7c-b96c-c7a8a479934f".device = "/dev/disk/by-uuid/bb6c6b12-f739-4e7c-b96c-c7a8a479934f";
 
-  time.timeZone = "";
+  time.timeZone = "Europe/Amsterdam";
   i18n.defaultLocale = "en_GB.UTF-8";
 
   services.xserver.xkb = {
@@ -76,5 +78,11 @@
     development.enable = true;
     vscode.enable = true;
     networking.enable = true;
+    amd.enable = true;
+    nvidia = {
+      enable = true;
+      amdgpuBusId = "PCI:6:0:0";
+      nvidiaBusId = "PCI:5:0:0";
+    };
   };
 }

@@ -2,6 +2,8 @@
 
 let
   cfg = config.my.nvidia;
+  hasIntel = cfg.intelBusId != "";
+  hasAmd = cfg.amdgpuBusId != "";
 in
 {
   options.my.nvidia = {
@@ -9,23 +11,42 @@ in
 
     intelBusId = lib.mkOption {
       type = lib.types.str;
-      description = "Intel GPU PCI bus ID";
+      default = "";
+      description = "Intel GPU PCI bus ID (mutually exclusive with amdgpuBusId)";
+    };
+
+    amdgpuBusId = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "AMD GPU PCI bus ID (mutually exclusive with intelBusId)";
     };
 
     nvidiaBusId = lib.mkOption {
       type = lib.types.str;
+      default = "";
       description = "NVIDIA GPU PCI bus ID";
     };
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = hasIntel != hasAmd;
+        message = "my.nvidia requires exactly one of my.nvidia.intelBusId or my.nvidia.amdgpuBusId to be set.";
+      }
+      {
+        assertion = cfg.nvidiaBusId != "";
+        message = "my.nvidia.nvidiaBusId must be set when my.nvidia.enable is true.";
+      }
+    ];
+
     hardware.graphics = {
       enable = true;
       enable32Bit = true;
     };
 
     services.xserver.videoDrivers = [
-      "modesetting"
+      (if hasAmd then "amdgpu" else "modesetting")
       "nvidia"
     ];
 
@@ -42,15 +63,21 @@ in
         finegrained = true;
       };
 
-      prime = {
-        intelBusId = cfg.intelBusId;
-        nvidiaBusId = cfg.nvidiaBusId;
+      prime =
+        {
+          nvidiaBusId = cfg.nvidiaBusId;
 
-        offload = {
-          enable = true;
-          enableOffloadCmd = true;
+          offload = {
+            enable = true;
+            enableOffloadCmd = true;
+          };
+        }
+        // lib.optionalAttrs hasIntel {
+          intelBusId = cfg.intelBusId;
+        }
+        // lib.optionalAttrs hasAmd {
+          amdgpuBusId = cfg.amdgpuBusId;
         };
-      };
     };
   };
 }
