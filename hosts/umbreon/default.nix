@@ -103,5 +103,6 @@
     gaming.steam.localTransfer = true;
     lockscreen.fingerprint = true;
     flatpak.updateOnActivation = true;
+    ai.enable = true;
   };
 }
