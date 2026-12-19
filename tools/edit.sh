@@ -158,6 +158,10 @@ load_state() {
             vscode = { inherit (my.vscode) mutableExtensions; };
             ai = {
               backend = my.ai.backend;
+              ollama = my.ai.ollama.enable;
+              llamaCpp = my.ai.llamaCpp.enable;
+              llamaCppBackend = if my.ai.llamaCpp.backend == null then "inherit" else my.ai.llamaCpp.backend;
+              llamaCppServer = my.ai.llamaCpp.server.enable;
               openWebUI = my.ai.openWebUI.enable;
               intelNpu = my.ai.intelNpu.enable;
               cudaToolkit = my.ai.cudaToolkit.enable;
@@ -349,17 +353,34 @@ edit_vscode_options() {
 }
 
 edit_ai_options() {
-    local cur_backend cur_webui cur_npu cur_cuda
+    local cur_backend cur_ollama cur_llama cur_llama_backend cur_llama_server cur_webui cur_npu cur_cuda
     cur_backend="$(state_get '.ai.backend')"
+    cur_ollama="$(state_get '.ai.ollama')"
+    cur_llama="$(state_get '.ai.llamaCpp')"
+    cur_llama_backend="$(state_get '.ai.llamaCppBackend')"
+    cur_llama_server="$(state_get '.ai.llamaCppServer')"
     cur_webui="$(state_get '.ai.openWebUI')"
     cur_npu="$(state_get '.ai.intelNpu')"
     cur_cuda="$(state_get '.ai.cudaToolkit')"
 
     local new_backend
     new_backend=$(gum choose \
-        --header "Ollama acceleration backend" \
+        --header "Default LLM acceleration backend" \
         --selected="$cur_backend" \
         cpu cuda rocm vulkan) || return 0
+
+    local new_ollama new_llama new_llama_backend="$cur_llama_backend" new_llama_server="$cur_llama_server"
+    new_ollama="$(bool_confirm "Enable Ollama runtime?" "$cur_ollama")" || return 0
+    new_llama="$(bool_confirm "Enable llama.cpp runtime?" "$cur_llama")" || return 0
+    if [[ "$new_llama" == "true" ]]; then
+        new_llama_backend=$(gum choose \
+            --header "llama.cpp acceleration backend ('inherit' uses default backend)" \
+            --selected="$cur_llama_backend" \
+            inherit cpu cuda rocm vulkan) || return 0
+        new_llama_server="$(bool_confirm "Enable llama.cpp background HTTP server (llama-server on port 8081)?" "$cur_llama_server")" || return 0
+    else
+        new_llama_server="false"
+    fi
 
     local new_webui new_npu new_cuda
     new_webui="$(bool_confirm "Enable local Open WebUI?" "$cur_webui")" || return 0
@@ -368,6 +389,16 @@ edit_ai_options() {
 
     local ops="[]"
     [[ "$new_backend" != "$cur_backend" ]] && ops=$(jq --arg v "$new_backend" '. + [{op: "set", path: ["my", "ai", "backend"], value: $v}]' <<< "$ops")
+    [[ "$new_ollama" != "$cur_ollama" ]] && ops=$(jq --argjson v "$new_ollama" '. + [{op: "set", path: ["my", "ai", "ollama", "enable"], value: $v}]' <<< "$ops")
+    [[ "$new_llama" != "$cur_llama" ]] && ops=$(jq --argjson v "$new_llama" '. + [{op: "set", path: ["my", "ai", "llamaCpp", "enable"], value: $v}]' <<< "$ops")
+    if [[ "$new_llama_backend" != "$cur_llama_backend" ]]; then
+        if [[ "$new_llama_backend" == "inherit" ]]; then
+            ops=$(jq '. + [{op: "unset", path: ["my", "ai", "llamaCpp", "backend"]}]' <<< "$ops")
+        else
+            ops=$(jq --arg v "$new_llama_backend" '. + [{op: "set", path: ["my", "ai", "llamaCpp", "backend"], value: $v}]' <<< "$ops")
+        fi
+    fi
+    [[ "$new_llama_server" != "$cur_llama_server" ]] && ops=$(jq --argjson v "$new_llama_server" '. + [{op: "set", path: ["my", "ai", "llamaCpp", "server", "enable"], value: $v}]' <<< "$ops")
     [[ "$new_webui" != "$cur_webui" ]] && ops=$(jq --argjson v "$new_webui" '. + [{op: "set", path: ["my", "ai", "openWebUI", "enable"], value: $v}]' <<< "$ops")
     [[ "$new_npu" != "$cur_npu" ]] && ops=$(jq --argjson v "$new_npu" '. + [{op: "set", path: ["my", "ai", "intelNpu", "enable"], value: $v}]' <<< "$ops")
     [[ "$new_cuda" != "$cur_cuda" ]] && ops=$(jq --argjson v "$new_cuda" '. + [{op: "set", path: ["my", "ai", "cudaToolkit", "enable"], value: $v}]' <<< "$ops")
@@ -376,10 +407,14 @@ edit_ai_options() {
         apply_ops "$ops"
         update_state \
             --arg b "$new_backend" \
+            --argjson o "$new_ollama" \
+            --argjson l "$new_llama" \
+            --arg lb "$new_llama_backend" \
+            --argjson ls "$new_llama_server" \
             --argjson w "$new_webui" \
             --argjson n "$new_npu" \
             --argjson c "$new_cuda" \
-            '.ai = {backend: $b, openWebUI: $w, intelNpu: $n, cudaToolkit: $c}'
+            '.ai = {backend: $b, ollama: $o, llamaCpp: $l, llamaCppBackend: $lb, llamaCppServer: $ls, openWebUI: $w, intelNpu: $n, cudaToolkit: $c}'
     fi
 }
 

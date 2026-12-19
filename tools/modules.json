@@ -164,7 +164,7 @@
     "id": "ai",
     "name": "AI and compute",
     "category": "Applications",
-    "description": "Ollama, Open WebUI, CUDA, ROCm and OpenVINO",
+    "description": "Ollama, llama.cpp, Open WebUI, CUDA, ROCm and OpenVINO",
     "profiles": [],
     "requires": []
   },

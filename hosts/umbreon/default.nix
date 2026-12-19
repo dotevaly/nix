@@ -94,6 +94,8 @@
     plymouth.enable = true;
     ai.backend = "cuda";
     ai.openWebUI.enable = true;
+    ai.llamaCpp.enable = true;
+    ai.llamaCpp.server.enable = true;
     ai.intelNpu.enable = true;
     ai.cudaToolkit.enable = true;
     virtualisation.libvirt.enable = true;

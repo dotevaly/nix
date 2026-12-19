@@ -78,6 +78,8 @@
     gaming.enable = true;
     ai.backend = "cuda";
     ai.openWebUI.enable = true;
+    ai.llamaCpp.enable = true;
+    ai.llamaCpp.server.enable = true;
     virtualisation.libvirt.enable = true;
     virtualisation.containers.enable = true;
     intel.enable = true;
