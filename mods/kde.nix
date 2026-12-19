@@ -73,6 +73,12 @@
         shortcuts = {
           kwin = {
             "Window Close" = "Meta+Q";
+            "Window Maximize" = [
+              "Meta+PgUp"
+              "Launch (2)"
+            ];
+            "Window Fullscreen" = "Meta+F";
+            "Window Move Center" = "Meta+X";
           };
 
           "services/org.kde.konsole.desktop" = {
@@ -86,12 +92,19 @@
             TerminalService = "kitty.desktop";
           };
 
-          kwinrc."org.kde.kdecoration2" = {
-            library = "org.kde.kwin.aurorae";
-            theme = "Plasma-Overdose-KWinDeco";
-            ButtonsOnLeft = "";
-            ButtonsOnRight = "IAX";
-            BorderSize = "Normal";
+          kwinrc = {
+            Windows = {
+              FocusPolicy = "FocusFollowsMouse";
+              DelayFocusInterval = 250;
+            };
+
+            "org.kde.kdecoration2" = {
+              library = "org.kde.kwin.aurorae";
+              theme = "Plasma-Overdose-KWinDeco";
+              ButtonsOnLeft = "";
+              ButtonsOnRight = "IAX";
+              BorderSize = "Normal";
+            };
           };
         };
       };
