@@ -58,6 +58,7 @@
       device = "/dev/video2";
       login.enable = true;
       lockscreen.enable = true;
+      irEmitter.enable = true;
     };
     shell.enable = true;
     standard.enable = true;
@@ -84,5 +85,23 @@
       amdgpuBusId = "PCI:6:0:0";
       nvidiaBusId = "PCI:5:0:0";
     };
+    virtualisation.enable = true;
+    gaming.enable = true;
+    lockscreen.enable = true;
+    wallpaperEffects.enable = true;
+    wallass.enable = true;
+    kwallet.enable = true;
+    plymouth.enable = true;
+    ai.backend = "cuda";
+    ai.openWebUI.enable = true;
+    ai.intelNpu.enable = true;
+    ai.cudaToolkit.enable = true;
+    virtualisation.libvirt.enable = true;
+    virtualisation.containers.enable = true;
+    media.photography.enable = true;
+    gaming.steam.remotePlay = true;
+    gaming.steam.localTransfer = true;
+    lockscreen.fingerprint = true;
+    flatpak.updateOnActivation = true;
   };
 }

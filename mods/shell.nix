@@ -64,7 +64,9 @@
         shellAliases = {
           suvi = "sudo nvim";
           ll = "ls -lah";
-	  utgcc = "gcc -std=c99 -Wall -Werror -lm -o";
+	        utgcc = "gcc -std=c99 -Wall -Werror -lm -o";
+          umfam="echo 0 | sudo tee /sys/devices/platform/hp-wmi/hwmon/hwmon*/pwm1_enable > /dev/null";
+          umfaa="echo 2 | sudo tee /sys/devices/platform/hp-wmi/hwmon/hwmon*/pwm1_enable > /dev/null";
         };
 
         initContent = ''
