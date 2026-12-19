@@ -41,4 +41,17 @@ in
     useGlobalPkgs = true;
     useUserPackages = true;
   };
+
+  services.openssh = {
+    enable = true;
+    openFirewall = true;
+    settings = {
+      PasswordAuthentication = true;
+      KbdInteractiveAuthentication = true;
+      PermitRootLogin = "no";
+    };
+  };
+
+  # Do not start sshd on boot; start manually with `sudo systemctl start sshd`
+  systemd.services.sshd.wantedBy = lib.mkForce [ ];
 }
