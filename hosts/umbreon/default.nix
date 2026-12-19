@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, ... }:
 
 {
   imports = [
@@ -7,8 +7,6 @@
 
   networking.hostName = "Umbreon";
   networking.networkmanager.enable = true;
-
-  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   boot.loader.limine.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;

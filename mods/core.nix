@@ -1,9 +1,11 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   user = config.my.user;
 in
 {
+  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_latest;
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"

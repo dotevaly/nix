@@ -1,240 +1,181 @@
-# NixOS Fleet Configuration
+# nixos fleet configuration ✦
 
-My personal, modular NixOS configuration for managing multiple
-machines through a single Git repository.
+my personal, modular nixos configuration for orchestrating multiple machines from a single git repository. built for reproducibility, declarative chaos, and mild world domination — all on `nixos-unstable`, latest linux kernels, home manager, and sops.
 
-Built around Nix Flakes, nixos-unstable, Home Manager and
-SOPS, with an emphasis on reproducibility, modularity,
-privacy and declarative system management.
+> carefully engineered in programming socks. do not attempt to stop the rebuild.
 
-## Repository structure
+---
+
+## repository layout
 
 ```text
 .
-├── flake.nix
-├── flake.lock
-├── .sops.yaml
-├── .gitignore
-├── README.md
+├── flake.nix          # inputs, flake outputs, and common modules
+├── flake.lock         # pinned reality
+├── init.sh            # one-shot bootstrapper for fresh victims (machines)
+├── nix-ver.sh         # interactive tui & cli fleet manager
+├── .sops.yaml         # age recipients for encrypted secrets
+├── lib/
+│   └── mk-hosts.nix   # automatic host discovery from hosts/
 ├── hosts/
-│   └── agony/
-│       ├── default.nix
-│       └── hardware-configuration.nix
-├── mods/
-│   ├── default.nix
-│   ├── core.nix
-│   ├── standard.nix
-│   ├── shell.nix
-│   ├── audio.nix
-│   ├── kde.nix
-│   └── secrets.nix
-└── secrets/
-    └── ssh.yaml
+│   ├── agony/         # thinkpad p16v gen 3 (intel + nvidia)
+│   ├── umbreon/       # amd + nvidia hybrid workstation/laptop
+│   └── sylveon/       # full amd + rocm machine
+├── mods/              # toggleable system & home-manager modules
+├── secrets/           # sops-encrypted secrets (no plaintext crimes here)
+└── tools/             # onboarding, editing, hardware detection & export scripts
 ```
 
-## Hosts
+hosts are discovered automatically by [`lib/mk-hosts.nix`](lib/mk-hosts.nix) — any directory under `hosts/` containing a `default.nix` becomes a `nixosConfigurations.<hostName>` output without touching `flake.nix`.
 
-| Host | Hardware | Purpose |
-|------|----------|---------|
-| Agony | Lenovo ThinkPad P16v Gen 3 | Engineering, development and daily use |
+---
 
-Additional hosts can be added without modifying existing
-machine configurations.
+## the fleet
 
-## Modules
+every machine inherits `mods/core.nix` automatically: flakes enabled, unfree allowed, locales/timezone configured, manual-start `sshd`, and `pkgs.linuxPackages_latest` so the whole fleet always runs the latest kernel.
 
-| Module | Option | Description |
-|--------|--------|-------------|
-| Core | Always enabled | Locales, timezone, Nix and Home Manager settings |
-| Standard | `my.standard.enable` | LibreWolf, LibreOffice, Okular, Dolphin and Bitwarden |
-| Shell | `my.shell.enable` | Zsh, Oh My Zsh, Neovim, Hyfetch, Fastfetch and SSH |
-| Audio | `my.audio.enable` | PipeWire, ALSA and PulseAudio compatibility |
-| KDE | `my.kde.enable` | KDE Plasma 6 and SDDM |
-| Secrets | `my.secrets.enable` | SOPS and age encrypted secrets |
+| host | stack | vibes & role |
+|------|-------|--------------|
+| `Agony` | intel + nvidia (cuda), thinkpad p16v gen 3, fingerprint | engineering, cad, dev, ai, gaming — daily driver of questionable sanity |
+| `Umbreon` | amd + nvidia (cuda), howdy + ir emitter, mikuboot | full desktop + ai + media + photography + dynamic wallpapers |
+| `Sylveon` | amd + rocm, mikuboot | all-red compute, gaming, media, and maximum trans-flag energy |
 
-Modules are imported through `mods/default.nix` and enabled
-individually in each host's configuration.
+---
 
-### Example
+## modules
 
-```nix
-my = {
-  standard.enable = true;
-  shell.enable = true;
-  audio.enable = true;
-  kde.enable = true;
-  secrets.enable = true;
-};
-```
+all modules live in `mods/` and are imported via `mods/default.nix`. hosts stay tiny and declarative — they only declare hardware quirks and which `my.*` switches to flip on.
 
-## Usage
+### core & security
+- **`core`** *(always enabled)* — latest kernel (`linuxPackages_latest`), flakes, unfree packages, locales, timezone, home manager, on-demand `sshd`
+- **`my.user`** — user identity, locale, and keyboard defaults shared across modules
+- **`my.shell`** — zsh, oh my zsh, neovim, hyfetch, fastfetch, ssh integration
+- **`my.secrets`** — sops + age encrypted secrets decrypted at activation time
+- **`my.kwallet`** — encrypted credential storage and pam unlocking
+- **`my.fingerprint`** — `fprintd` fingerprint auth
+- **`my.howdy`** — infrared facial recognition for sddm & kde lockscreen
 
-### Clone
+### desktop & aesthetics
+- **`my.kde`** — plasma 6, sddm, and declarative `plasma-manager` tweaks
+- **`my.mango`** — mangowm wayland compositor with waybar, rofi, and mako
+- **`my.kitty`** — gpu-accelerated terminal
+- **`my.fonts`** — noto, general-purpose fonts, and nerd fonts
+- **`my.pywal`** — wallpaper-derived color palettes (`pywal16`)
+- **`my.wallass`** & **`my.wallpaperEffects`** — wallpaper assignment and subject-aware transitions
+- **`my.lockscreen`** — veila lockscreen
+- **`my.plymouth`** — graphical boot splash powered by mikuboot
+- **`my.audio`** — pipewire, alsa, and pulseaudio compatibility
+
+### apps & productivity
+- **`my.standard`** — libreoffice, dolphin, okular, bitwarden
+- **`my.librewolf`** — hardened browser with declarative extensions and custom css
+- **`my.nextcloud`** — desktop sync client
+- **`my.sable`** — sable matrix client
+- **`my.flatpak`** — declaratively managed flatpaks (with optional update on activation)
+- **`my.media`** — media viewing, processing, and photography tools
+- **`my.gaming`** — steam (with remote play / local transfer firewall options), prism launcher, proton, native games
+
+### evil genius workloads
+- **`my.engineering`** — kicad, qucs-s, ngspice, octave, fpga tools, rnote
+- **`my.cad`** — freecad, blender, openscad, and 3d printing slicers
+- **`my.development`** & **`my.vscode`** — compilers, embedded toolchains, debuggers, and declarative vs code + extensions
+- **`my.music`** — ardour, reaper, guitarix, audio plugins, easyeffects
+- **`my.networking`** — wireshark, diagnostics, vpn tools, irc
+- **`my.ai`** — ollama, `llama.cpp` (+ server), open webui, cuda / rocm / openvino backends
+- **`my.virtualisation`** — qemu, kvm, libvirt, rootless podman, distrobox
+
+### hardware
+- **`my.intel`** — intel graphics (+ optional modern `xe` driver)
+- **`my.amd`** — amdgpu graphics support
+- **`my.nvidia`** — nvidia prime hybrid graphics (intel or amd igpu + open kernel modules + latest driver)
+- **`my.thinkpad`** — thinkpad-specific tweaks and battery charge thresholds
+
+---
+
+## usage
+
+### clone
 
 ```sh
-git clone https://codeberg.org/evaly/nix.git
+git clone https://github.com/dotEvaly/nix.git
 cd nix
 ```
 
-### Build
+### using `nix-ver.sh` (recommended)
 
-Build the configuration without activating it:
+the repo ships with an interactive tui/cli wrapper so you don't have to memorize flags while half-asleep:
 
 ```sh
-sudo nixos-rebuild build --flake .#Agony
+./nix-ver.sh              # open interactive menu
+./nix-ver.sh rebuild      # build and switch the current host
+./nix-ver.sh build        # dry build without activating
+./nix-ver.sh update       # update flake inputs
+./nix-ver.sh rollback     # undo your latest hubris
+./nix-ver.sh doctor       # system, git, gpu, storage & service diagnostics
+./nix-ver.sh audit        # scan for non-portable paths or stray secrets
+./nix-ver.sh new-host     # onboard a new machine
 ```
 
-### Apply
+override the target host with `NIX_HOST=Agony ./nix-ver.sh build`.
 
-Build and activate the configuration:
-
-```sh
-sudo nixos-rebuild switch --flake .#Agony
-```
-
-When the hostname matches the flake output, the host can
-be selected automatically:
+### raw nixos commands
 
 ```sh
+# build without activating
+nixos-rebuild build --flake .#Agony
+
+# build and activate (auto-detects host when hostname matches)
 sudo nixos-rebuild switch --flake .
-```
 
-### Update
-
-Update all flake inputs:
-
-```sh
+# update flake inputs
 nix flake update
-```
-
-Update only nixpkgs:
-
-```sh
 nix flake update nixpkgs
-```
 
-Apply the updated configuration:
-
-```sh
-sudo nixos-rebuild switch --flake .
-```
-
-### Rollback
-
-```sh
+# emergency time travel
 sudo nixos-rebuild switch --rollback
 ```
 
-Previous system generations can also be selected from
-the bootloader.
+---
 
-## Secrets management
+## onboarding a new machine
 
-Secrets are encrypted using SOPS and age.
+on a fresh nixos install, you can bootstrap directly with [`init.sh`](init.sh) (clones the repo and launches [`tools/setup.sh`](tools/setup.sh)):
 
-Each machine has its own age identity, while a separate
-personal identity allows secrets to be edited and recovered.
+```sh
+bash init.sh
+```
 
-- Personal identity: `~/.config/sops/age/keys.txt`
-- Machine identity: `/var/lib/sops-nix/key.txt`
-- Recipient configuration: `.sops.yaml`
-- Encrypted secrets: `secrets/`
+the wizard detects your hardware (gpus, pci bus ids, thinkpad, fingerprint reader), lets you pick a profile and modules, preserves your existing `hardware-configuration.nix`, luks entries, and `system.stateVersion`, and evaluates the new host before activating anything.
 
-Private age identities are never committed to this repository.
+---
 
-Decryption takes place during system activation, keeping
-plaintext secrets outside the Nix store.
+## secrets management
 
-### Editing secrets
+secrets are encrypted with `sops` and `age`, keeping plaintext credentials out of git and out of `/nix/store`.
+
+- personal age key: `~/.config/sops/age/keys.txt`
+- machine age key: `/var/lib/sops-nix/key.txt`
+- recipients: [`.sops.yaml`](.sops.yaml)
 
 ```sh
 sops secrets/ssh.yaml
 sudo nixos-rebuild switch --flake .
 ```
 
-### SSH
+ssh private keys stay in bitwarden's ssh agent rather than on disk in this repo.
 
-The complete SSH host configuration is encrypted using SOPS.
-Home Manager links the decrypted configuration into
-`~/.ssh/config`.
+---
 
-SSH private keys are managed independently through Bitwarden's
-SSH agent.
+## design principles
 
-```sh
-ssh-add -L
-```
+- hosts declare *what* is enabled; modules implement *how*.
+- `core.nix` keeps fleet-wide invariants (like running the latest kernel) in one place.
+- machine-specific hardware config and uuids stay isolated inside `hosts/<name>/`.
+- `system.stateVersion` is never bumped blindly on existing installs.
+- if something breaks, roll back and pretend it was all part of the plan.
 
-The repository does not contain SSH private keys, disk
-encryption credentials or plaintext server configurations.
+---
 
-## Adding a host
+## disclaimer
 
-1. Create a directory under `hosts/`.
-2. Add the machine's hardware configuration.
-3. Define its hostname, bootloader, users and enabled modules.
-4. Register the host in `flake.nix`.
-5. Provision a machine-specific age identity if required.
-6. Add its public age recipient to `.sops.yaml`.
-7. Update the recipient list of relevant encrypted secrets.
-8. Build and test the configuration before activation.
-
-Hardware configurations and filesystem UUIDs are
-machine-specific and should not be reused blindly.
-
-Keep `system.stateVersion` at the version corresponding
-to the machine's initial NixOS installation.
-
-## Roadmap
-
-- [x] Flake-based NixOS unstable
-- [x] Multi-host architecture
-- [x] Modular system configuration
-- [x] Home Manager integration
-- [x] Standard application suite
-- [x] Declarative shell environment
-- [x] Bitwarden SSH agent
-- [x] SOPS and age
-- [x] Encrypted SSH configuration
-- [ ] Declarative Wi-Fi credentials
-- [ ] Custom Neovim configuration
-- [ ] LibreWolf preferences and extensions
-- [ ] Declarative Hyfetch configuration
-- [ ] NVIDIA hybrid graphics
-- [ ] Laptop power management
-- [ ] Secure Boot with Lanzaboote
-- [ ] MangoWM
-- [ ] Engineering suite
-- [ ] Development suite
-- [ ] Music production suite
-- [ ] AI and compute suite
-- [ ] Gaming and VR suites
-- [ ] Custom version management script (nix-ver.sh)
-
-## Design principles
-
-- Hosts describe what is enabled.
-- Modules describe how functionality is implemented.
-- Home Manager manages the user environment.
-- SOPS manages sensitive configuration.
-- Git manages configuration history.
-- NixOS generations manage deployment history.
-- Machine-specific configuration stays within its host directory.
-
-## Resources
-
-- [NixOS](https://nixos.org/)
-- [NixOS Wiki](https://wiki.nixos.org/)
-- [NixOS Options](https://search.nixos.org/options)
-- [Home Manager](https://github.com/nix-community/home-manager)
-- [sops-nix](https://github.com/Mic92/sops-nix)
-- [SOPS](https://github.com/getsops/sops)
-- [age](https://github.com/FiloSottile/age)
-
-## Disclaimer
-
-This repository contains my personal system configurations.
-It is primarily intended for my own hardware and requirements.
-
-A fresh installation requires machine-specific hardware
-configuration and separately provisioned secrets.
+this is my personal fleet configuration tailored to my own hardware and questionable desktop habits. feel free to steal ideas, modules, or chaos — just remember to swap out the hardware configs, pci bus ids, and secrets before deploying it onto your own machine.
