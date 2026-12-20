@@ -75,6 +75,7 @@ let
     profile = ''
       export FHS=1
       export STRATA_UV=1
+      export PATH="$HOME/.local/bin:''${PATH:-}"
       export SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
       export LD_LIBRARY_PATH="/run/opengl-driver/lib:/run/opengl-driver/lib64:/usr/lib:/usr/lib64:''${LD_LIBRARY_PATH:-}"
       ${lib.optionalString (strataBackend == "cuda") ''
@@ -142,6 +143,12 @@ in
       description = "Optional HSA_OVERRIDE_GFX_VERSION value for ROCm on unsupported AMD GPUs";
     };
 
+    # One-time setup inside `strata-fhs`:
+    #   curl -fsSL --connect-timeout 15 --max-time 120 \
+    #     https://github.com/Niko1221/Strata/releases/latest/download/install.sh -o install.sh
+    #   sh install.sh && rm install.sh
+    #   strata launch
+    # Note: default port 8080 conflicts with services.open-webui when both run.
     strata.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;

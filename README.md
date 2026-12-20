@@ -137,6 +137,23 @@ bash init.sh
 
 the setup script detects your hardware (gpus, pci bus ids, thinkpad, fingerprint reader), lets you pick a profile and modules, keeps your existing `hardware-configuration.nix`, luks entries, and `system.stateVersion`, and evaluates the new host before activating anything.
 
+### strata setup
+
+on machines with `my.ai` enabled, run the one-time installer inside `strata-fhs` (which includes `$HOME/.local/bin` on `PATH` and wires up cuda / rocm / vulkan based on `my.ai.backend`):
+
+```sh
+strata-fhs
+curl -fsSL --connect-timeout 15 --max-time 120 \
+  https://github.com/Niko1221/Strata/releases/latest/download/install.sh -o install.sh
+sh install.sh
+rm install.sh
+strata launch
+```
+
+afterwards you can start it directly with `strata-fhs strata launch`.
+
+> note: strata's default server port (`8080`) conflicts with `services.open-webui` when both run at the same time. on cuda hosts, you can verify gpu visibility inside `strata-fhs` with `echo "$CUDA_PATH"` and `nvidia-smi`.
+
 ## secrets
 
 secrets are encrypted with `sops` and `age` so plaintext credentials stay out of git and `/nix/store`.

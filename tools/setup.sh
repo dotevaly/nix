@@ -515,5 +515,13 @@ if [[ "$howdy" == true ]]; then
     echo "Keep password authentication available."
 fi
 
+if has_module ai; then
+    printf '\nStrata setup (one-time inside strata-fhs):\n'
+    echo "  strata-fhs"
+    echo "  curl -fsSL --connect-timeout 15 --max-time 120 https://github.com/Niko1221/Strata/releases/latest/download/install.sh -o install.sh && sh install.sh && rm install.sh"
+    echo "  strata launch"
+    echo "Note: default port 8080 conflicts with Open WebUI if both run at once."
+fi
+
 printf '\nHost setup finished.\n'
 printf 'Review and commit the configuration when ready.\n'
