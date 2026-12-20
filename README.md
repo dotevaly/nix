@@ -75,7 +75,7 @@ all modules live in `mods/` and get imported through `mods/default.nix`. host co
 - `my.development` & `my.vscode`: compilers, embedded toolchains, debuggers, and declarative vs code + extensions
 - `my.music`: ardour, reaper, guitarix, audio plugins, easyeffects
 - `my.networking`: wireshark, diagnostics, vpn tools, irc
-- `my.ai`: ollama, `llama.cpp` (+ server), open webui, cuda / rocm / openvino backends
+- `my.ai`: strata (`strata-fhs`), `llama.cpp` (+ server), open webui, cuda / rocm / openvino backends
 - `my.virtualisation`: qemu, kvm, libvirt, rootless podman, distrobox
 
 ### hardware

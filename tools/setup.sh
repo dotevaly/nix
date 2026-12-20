@@ -232,7 +232,7 @@ webui=false
 
 if has_module ai; then
     backend=$(gum choose \
-        --header "Ollama backend (accelerated drivers must already work)" \
+        --header "Strata / LLM backend (accelerated drivers must already work)" \
         cpu cuda rocm vulkan) || exit 0
 
     if gum confirm "Enable local Open WebUI?"; then

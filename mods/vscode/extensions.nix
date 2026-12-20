@@ -78,7 +78,6 @@ let
 
     # AI and Azure
     "google.google-antigravity"
-    "ollama.ollama"
 
     # NixOS and development environments
     "jnoortheen.nix-ide"

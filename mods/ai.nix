@@ -8,11 +8,92 @@
 let
   cfg = config.my.ai;
 
-  ollamaPackages = {
-    cpu = pkgs.ollama-cpu;
-    cuda = pkgs.ollama-cuda;
-    rocm = pkgs.ollama-rocm;
-    vulkan = pkgs.ollama-vulkan;
+  strataBackend = cfg.backend;
+
+  strataFhs = pkgs.buildFHSEnv {
+    name = "strata-fhs";
+
+    targetPkgs =
+      pkgs:
+      (with pkgs; [
+        bash
+        coreutils
+        curl
+        git
+        gnumake
+        cmake
+        ninja
+        gcc
+        stdenv.cc.cc.lib
+        pkg-config
+        python3
+        uv
+        zlib
+        openssl
+        cacert
+        pciutils
+        which
+        gnugrep
+        gnused
+        gawk
+        findutils
+      ])
+      ++ lib.optionals (strataBackend == "cuda") (
+        (with pkgs; [
+          cudaPackages.cudatoolkit
+          cudaPackages.cudnn
+          cudaPackages.cuda_cudart
+        ])
+        ++ lib.optionals config.my.nvidia.enable [
+          config.hardware.nvidia.package
+        ]
+      )
+      ++ lib.optionals (strataBackend == "rocm") (
+        with pkgs;
+        [
+          rocmPackages.clr
+          rocmPackages.hipcc
+          rocmPackages.rocminfo
+          rocmPackages.rocm-smi
+        ]
+      )
+      ++ lib.optionals (strataBackend == "vulkan") (
+        with pkgs;
+        [
+          vulkan-loader
+          vulkan-headers
+          vulkan-tools
+        ]
+      );
+
+    multiPkgs =
+      pkgs: with pkgs; [
+        zlib
+        stdenv.cc.cc.lib
+      ];
+
+    profile = ''
+      export FHS=1
+      export STRATA_UV=1
+      export SSL_CERT_FILE="${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
+      export LD_LIBRARY_PATH="/run/opengl-driver/lib:/run/opengl-driver/lib64:/usr/lib:/usr/lib64:''${LD_LIBRARY_PATH:-}"
+      ${lib.optionalString (strataBackend == "cuda") ''
+        export CUDA_PATH="${pkgs.cudaPackages.cudatoolkit}"
+        export CUDA_HOME="${pkgs.cudaPackages.cudatoolkit}"
+        export EXTRA_LDFLAGS="-L/lib -L/run/opengl-driver/lib ''${EXTRA_LDFLAGS:-}"
+      ''}
+      ${lib.optionalString (strataBackend == "rocm" && cfg.rocmOverrideGfx != null) ''
+        export HSA_OVERRIDE_GFX_VERSION="${cfg.rocmOverrideGfx}"
+      ''}
+    '';
+
+    runScript = pkgs.writeShellScript "strata-fhs-run" ''
+      if [ "$#" -gt 0 ]; then
+        exec "$@"
+      else
+        exec bash
+      fi
+    '';
   };
 
   llamaCppPackages = {
@@ -28,15 +109,15 @@ let
   llamaPackage = llamaCppPackages.${llamaBackend};
 
   usesCuda =
-    (cfg.ollama.enable && cfg.backend == "cuda")
+    (cfg.strata.enable && strataBackend == "cuda")
     || (cfg.llamaCpp.enable && llamaBackend == "cuda");
 
   usesRocm =
-    (cfg.ollama.enable && cfg.backend == "rocm")
+    (cfg.strata.enable && strataBackend == "rocm")
     || (cfg.llamaCpp.enable && llamaBackend == "rocm");
 
   usesVulkan =
-    (cfg.ollama.enable && cfg.backend == "vulkan")
+    (cfg.strata.enable && strataBackend == "vulkan")
     || (cfg.llamaCpp.enable && llamaBackend == "vulkan");
 in
 {
@@ -61,10 +142,10 @@ in
       description = "Optional HSA_OVERRIDE_GFX_VERSION value for ROCm on unsupported AMD GPUs";
     };
 
-    ollama.enable = lib.mkOption {
+    strata.enable = lib.mkOption {
       type = lib.types.bool;
       default = true;
-      description = "Ollama local LLM runtime and service";
+      description = "Strata local LLM inference engine (FHS wrapper: strata-fhs)";
     };
 
     llamaCpp = {
@@ -136,24 +217,6 @@ in
         "video"
       ];
 
-    services.ollama = lib.mkIf cfg.ollama.enable {
-      enable = true;
-      package = ollamaPackages.${cfg.backend};
-      rocmOverrideGfx = cfg.rocmOverrideGfx;
-
-      environmentVariables = {
-        OLLAMA_CONTEXT_LENGTH = "65536";
-        OLLAMA_FLASH_ATTENTION = "1";
-        OLLAMA_KV_CACHE_TYPE = "q8_0";
-        OLLAMA_NUM_PARALLEL = "1";
-      };
-
-      host = "127.0.0.1";
-      port = 11434;
-
-      openFirewall = false;
-    };
-
     services.llama-cpp = lib.mkIf (cfg.llamaCpp.enable && cfg.llamaCpp.server.enable) {
       enable = true;
       package = llamaPackage;
@@ -218,8 +281,8 @@ in
         nvtop
       ])
 
-      ++ lib.optionals cfg.ollama.enable [
-        ollamaPackages.${cfg.backend}
+      ++ lib.optionals cfg.strata.enable [
+        strataFhs
       ]
 
       ++ lib.optionals cfg.llamaCpp.enable [
