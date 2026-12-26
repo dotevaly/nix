@@ -89,5 +89,11 @@
       nvidiaBusId = "PCI:1:0:0";
     };
     thinkpad.enable = true;
+    ai.enable = true;
+    ai.backend = "cuda";
+    ai.intelNpu.enable = true;
+    media.photography.enable = true;
+    gaming.steam.localTransfer = true;
+    lockscreen.fingerprint = true;
   };
 }

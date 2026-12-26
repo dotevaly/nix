@@ -38,7 +38,7 @@
     user = {
       name = "eva";
       home = "/home/eva";
-      timezone = "";
+      timezone = "Europe/Amsterdam";
       locale = "en_GB.UTF-8";
       regionalLocale = "en_GB.UTF-8";
 

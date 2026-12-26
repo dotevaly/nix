@@ -61,6 +61,150 @@ hardware_summary
 
 gum confirm "Continue with machine setup?" || exit 0
 
+setup_mode=$(gum choose \
+    --header "Setup mode" \
+    "Create new machine configuration" \
+    "Apply existing host configuration") || exit 0
+
+if [[ "$setup_mode" == "Apply existing host configuration" ]]; then
+    registered=$(
+        "${NIX[@]}" eval \
+            "$ROOT#nixosConfigurations" \
+            --apply builtins.attrNames \
+            --json
+    )
+
+    mapfile -t available_hosts < <(jq -r '.[]' <<< "$registered")
+    ((${#available_hosts[@]})) || die "No existing host configurations found."
+
+    host=$(gum choose \
+        --header "Select existing host configuration" \
+        "${available_hosts[@]}") || exit 0
+
+    directory="${host,,}"
+    destination="$ROOT/hosts/$directory"
+
+    [[ -r "$destination/default.nix" ]] ||
+        die "Host configuration not found: $destination/default.nix"
+
+    base=$(gum input \
+        --header "Existing NixOS configuration directory" \
+        --value "/etc/nixos") || exit 0
+
+    base="$(realpath "$base")"
+
+    [[ -r "$base/configuration.nix" ]] ||
+        die "Cannot read configuration.nix."
+
+    [[ -r "$base/hardware-configuration.nix" ]] ||
+        die "Cannot read hardware-configuration.nix."
+
+    printf '\nExisting installation configuration:\n'
+    cat "$base/configuration.nix"
+
+    printf '\n'
+    gum confirm "Update $host with hardware and LUKS settings from $base?" || exit 0
+
+    luks_lines=$(
+        grep -E '^[[:space:]]*boot\.initrd\.luks\.' "$base/configuration.nix" || true
+    )
+
+    state_default=$(
+        sed -nE \
+            's/^[[:space:]]*system\.stateVersion[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' \
+            "$base/configuration.nix" |
+            head -n1
+    )
+
+    temporary="$(mktemp -d)"
+    trap 'rm -rf -- "$temporary"' EXIT
+
+    cp "$base/hardware-configuration.nix" "$temporary/hardware-configuration.nix"
+
+    if [[ -n "$luks_lines" ]]; then
+        awk -v luks="$luks_lines" '
+            /^[[:space:]]*boot\.initrd\.luks\./ {
+                if (!replaced) {
+                    print luks
+                    replaced = 1
+                }
+                next
+            }
+            { print }
+            END {
+                if (!replaced) {
+                    # handled below if no existing luks line was found
+                }
+            }
+        ' "$destination/default.nix" > "$temporary/default.nix"
+
+        if ! grep -qE '^[[:space:]]*boot\.initrd\.luks\.' "$temporary/default.nix"; then
+            awk -v luks="$luks_lines" '
+                { print }
+                /^[[:space:]]*networking\.networkmanager\.enable[[:space:]]*=/ && !inserted {
+                    print ""
+                    print luks
+                    inserted = 1
+                }
+            ' "$destination/default.nix" > "$temporary/default.nix"
+        fi
+    else
+        cp "$destination/default.nix" "$temporary/default.nix"
+    fi
+
+    if [[ -n "$state_default" ]] && gum confirm "Update system.stateVersion to $state_default?"; then
+        sed -i -E \
+            "s|^([[:space:]]*system\.stateVersion[[:space:]]*=[[:space:]]*)\"[^\"]+\";|\1\"$state_default\";|" \
+            "$temporary/default.nix"
+        sed -i -E \
+            "s|^([[:space:]]*home-manager\.users\.[^=]+home\.stateVersion[[:space:]]*=[[:space:]]*)\"[^\"]+\";|\1\"$state_default\";|" \
+            "$temporary/default.nix"
+    fi
+
+    if command -v nixfmt >/dev/null 2>&1; then
+        nixfmt "$temporary/default.nix"
+    fi
+
+    printf '\nChanges to %s/default.nix:\n' "$destination"
+    diff -u "$destination/default.nix" "$temporary/default.nix" || true
+
+    gum confirm "Apply updated hardware and LUKS configuration to $host?" || exit 0
+
+    cp "$temporary/hardware-configuration.nix" "$destination/hardware-configuration.nix"
+    cp "$temporary/default.nix" "$destination/default.nix"
+
+    printf '\nUpdated host configuration at %s\n' "$destination"
+
+    if gum confirm "Stage the updated host configuration?"; then
+        git add -- "$destination"
+    fi
+
+    "${NIX[@]}" eval --raw \
+        "$ROOT#nixosConfigurations.$host.config.system.build.toplevel.drvPath"
+
+    printf '\nEvaluation successful.\n'
+
+    if gum confirm "Build the system?"; then
+        nixos-rebuild build --flake "$ROOT#$host"
+    else
+        exit 0
+    fi
+
+    printf '\nBuild successful.\n'
+
+    if gum confirm "Activate this configuration on this machine?"; then
+        sudo nixos-rebuild switch --flake "$ROOT#$host"
+
+        if gum confirm "Link /etc/nixos to this repository?"; then
+            bash "$ROOT/tools/link-config.sh"
+        fi
+    fi
+
+    printf '\nExisting host setup finished.\n'
+    printf 'Review and commit the updated hardware configuration when ready.\n'
+    exit 0
+fi
+
 # Deployment type
 deployment=$(gum choose \
     --header "Deployment type" \
