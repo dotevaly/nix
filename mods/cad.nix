@@ -20,6 +20,7 @@
       freecad
       openscad
       blender
+      solidcraft
 
       # Slicers
       orca-slicer
