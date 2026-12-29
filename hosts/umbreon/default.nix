@@ -11,7 +11,7 @@
   boot.loader.limine.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  boot.initrd.luks.devices."luks-bb6c6b12-f739-4e7c-b96c-c7a8a479934f".device = "/dev/disk/by-uuid/bb6c6b12-f739-4e7c-b96c-c7a8a479934f";
+  boot.initrd.luks.devices."luks-2468b4b6-a20d-4715-90a2-80c848d055f1".device = "/dev/disk/by-uuid/2468b4b6-a20d-4715-90a2-80c848d055f1";
 
   time.timeZone = "Europe/Amsterdam";
   i18n.defaultLocale = "en_GB.UTF-8";

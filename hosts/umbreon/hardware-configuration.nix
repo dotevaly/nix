@@ -8,38 +8,38 @@
     [ (modulesPath + "/installer/scan/not-detected.nix")
     ];
 
-  boot.initrd.availableKernelModules = [ "nvme" "xhci_pci" "usbhid" "usb_storage" "sd_mod" ];
+  boot.initrd.availableKernelModules = [ "nvme" "xhci_pci" "usbhid" "uas" "sd_mod" ];
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-amd" ];
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/mapper/luks-011c81fb-0b75-4ffb-98ad-a37dc63ff8fa";
+    { device = "/dev/mapper/luks-6464f9fd-4b7b-4cc4-99ac-281ecef77135";
       fsType = "btrfs";
     };
 
-  boot.initrd.luks.devices."luks-011c81fb-0b75-4ffb-98ad-a37dc63ff8fa".device = "/dev/disk/by-uuid/011c81fb-0b75-4ffb-98ad-a37dc63ff8fa";
+  boot.initrd.luks.devices."luks-6464f9fd-4b7b-4cc4-99ac-281ecef77135".device = "/dev/disk/by-uuid/6464f9fd-4b7b-4cc4-99ac-281ecef77135";
 
   fileSystems."/home" =
-    { device = "/dev/mapper/luks-011c81fb-0b75-4ffb-98ad-a37dc63ff8fa";
+    { device = "/dev/mapper/luks-6464f9fd-4b7b-4cc4-99ac-281ecef77135";
       fsType = "btrfs";
       options = [ "subvol=home" ];
     };
 
   fileSystems."/nix" =
-    { device = "/dev/mapper/luks-011c81fb-0b75-4ffb-98ad-a37dc63ff8fa";
+    { device = "/dev/mapper/luks-6464f9fd-4b7b-4cc4-99ac-281ecef77135";
       fsType = "btrfs";
       options = [ "subvol=nix" ];
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/1980-1567";
+    { device = "/dev/disk/by-uuid/F135-782A";
       fsType = "vfat";
       options = [ "fmask=0077" "dmask=0077" ];
     };
 
   swapDevices =
-    [ { device = "/dev/mapper/luks-bb6c6b12-f739-4e7c-b96c-c7a8a479934f"; }
+    [ { device = "/dev/mapper/luks-2468b4b6-a20d-4715-90a2-80c848d055f1"; }
     ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
