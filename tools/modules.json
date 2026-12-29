@@ -16,7 +16,7 @@
     "id": "standard",
     "name": "Standard applications",
     "category": "Desktop",
-    "description": "LibreOffice, Dolphin, Okular and Bitwarden",
+    "description": "LibreOffice, Dolphin, Okular, Bitwarden and Thunderbird",
     "profiles": [
       "laptop",
       "workstation"

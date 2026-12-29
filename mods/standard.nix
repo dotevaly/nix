@@ -15,6 +15,7 @@
       kdePackages.okular
       kdePackages.dolphin
       bitwarden-desktop
+      thunderbird
     ];
 
   };

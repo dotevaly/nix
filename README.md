@@ -61,7 +61,7 @@ all modules live in `mods/` and get imported through `mods/default.nix`. host co
 - `my.audio`: pipewire, alsa, and pulseaudio compatibility
 
 ### apps & daily use
-- `my.standard`: libreoffice, dolphin, okular, bitwarden
+- `my.standard`: libreoffice, dolphin, okular, bitwarden, thunderbird
 - `my.librewolf`: hardened browser with declarative extensions and custom css
 - `my.nextcloud`: desktop sync client
 - `my.sable`: sable matrix client
